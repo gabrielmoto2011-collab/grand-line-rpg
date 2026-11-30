@@ -12,6 +12,7 @@ const Cinema = (() => {
     chapter:  { tag: 'Nova cena', title: 'A aventura continua' },
     weather:  { tag: 'Clima da mesa', title: 'Mudança no horizonte' },
     round:    { tag: 'Ordem da mesa', title: 'Nova rodada' },
+    turn:     { tag: 'Próximo turno', title: 'Vez de um tripulante' },
     pause:    { tag: 'Dados', title: 'Rolagens pausadas' },
     resume:   { tag: 'Dados', title: 'Rolagens liberadas' },
     thunder:  { tag: 'O céu se fecha', title: 'Trovão', sound: 'playThunder' },

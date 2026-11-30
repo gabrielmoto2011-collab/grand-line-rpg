@@ -5,74 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Grand Line VTT - One Piece RPG</title>
   
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- PeerJS with Fallback -->
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script>
-    if (typeof Peer === 'undefined') {
-      document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');
-    }
-  </script>
-  
-  <!-- Lucide & FontAwesome Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-  <!-- Google Fonts: Pirata One, Cinzel, Inter -->
+  <link rel="stylesheet" href="utilitarios.css">
+  <meta name="theme-color" content="#0c161d">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@300;400;600;700&family=Pirata+One&display=swap" rel="stylesheet">
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            ocean: {
-              950: '#020710',
-              900: '#051124',
-              800: '#0b1e38',
-              700: '#132c4f',
-              600: '#1d4170'
-            },
-            parchment: {
-              100: '#fefcf6',
-              200: '#f5e8c7',
-              300: '#e9d6a3',
-              800: '#422e1a',
-              900: '#2c1c0d'
-            },
-            gold: {
-              300: '#fef08a',
-              400: '#facc15',
-              500: '#eab308',
-              600: '#ca8a04',
-              700: '#a16207'
-            },
-            pirateRed: {
-              500: '#ef4444',
-              600: '#dc2626',
-              700: '#b91c1c',
-              800: '#991b1b',
-              900: '#6b1111'
-            },
-            opeCyan: {
-              400: '#38bdf8',
-              500: '#06b6d4',
-              600: '#0891b2'
-            }
-          },
-          fontFamily: {
-            pirate: ['Pirata One', 'cursive'],
-            heading: ['Cinzel', 'serif'],
-            sans: ['Inter', 'sans-serif']
-          }
-        }
-      }
-    }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700;800&family=Pirata+One&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
   <style>
     ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -126,6 +64,7 @@
 
   </style>
   <link rel="stylesheet" href="expedicao.css">
+  <link rel="stylesheet" href="conves.css">
 </head>
 <body class="bg-ocean-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-gold-500 selection:text-ocean-950 relative overflow-x-hidden">
 
@@ -247,159 +186,86 @@
     };
   </script>
 
-  <!-- LOBBY MODAL SCREEN -->
-  <div id="lobby-screen" class="fixed inset-0 z-50 bg-ocean-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="max-w-xl w-full parchment-bg text-parchment-900 rounded-2xl wood-border p-6 sm:p-8 shadow-2xl relative">
-      
-      <div class="text-center mb-6 border-b-2 border-parchment-800/20 pb-4">
-        <div aria-hidden="true" class="rose"><span>✥</span></div>
-        <h1 class="font-pirate text-5xl sm:text-6xl text-pirateRed-700 drop-shadow-md tracking-wider">Grand Line</h1>
-        <p class="font-heading text-xs sm:text-sm text-parchment-800 font-bold uppercase tracking-widest mt-1">Mesa Virtual de RPG • One Piece</p>
+  <div id="lobby-screen">
+    <section class="lobby-layout" aria-labelledby="lobby-title">
+      <div class="lobby-illustration">
+        <div class="lobby-brand"><span class="deck-emblem"><i class="fa-solid fa-anchor" aria-hidden="true"></i></span> GRAND LINE VTT</div>
+        <div class="lobby-story">
+          <p class="deck-label">Mesa virtual de One Piece RPG</p>
+          <h1 id="lobby-title">Grand<br>Line<span>.</span></h1>
+          <p>Reúna a tripulação e zarpe.</p>
+        </div>
       </div>
-
-      <!-- Room Detected Alert Banner -->
-      <div id="room-detected-banner" class="hidden mb-4 p-3 bg-pirateRed-800 text-parchment-100 rounded-lg border border-gold-500 text-xs font-heading font-bold flex items-center justify-between shadow">
-        <span><i class="fa-solid fa-anchor mr-2 text-gold-400"></i> Convite da Sala Detectado!</span>
-        <span id="detected-code-badge" class="font-mono bg-ocean-950 px-2 py-0.5 rounded text-gold-400"></span>
-      </div>
-
-      <!-- Mode Selector Tabs -->
-      <div class="flex rounded-lg bg-parchment-800/15 p-1 mb-6">
-        <button id="tab-join-btn" onclick="switchLobbyTab('join')" class="flex-1 py-2.5 font-heading font-bold text-sm rounded-md transition-all bg-pirateRed-700 text-white shadow">
-          <i class="fa-solid fa-user-plus mr-1"></i> Entrar na Tripulação
-        </button>
-        <button id="tab-create-btn" onclick="switchLobbyTab('create')" class="flex-1 py-2.5 font-heading font-bold text-sm rounded-md transition-all text-parchment-800 hover:bg-parchment-800/10">
-          <i class="fa-solid fa-crown mr-1"></i> Criar Sala (Mestre)
-        </button>
-      </div>
-
-      <!-- PLAYER JOIN FORM -->
-      <div id="join-form" class="space-y-4">
-        <div>
-          <label class="block font-heading text-xs font-bold uppercase mb-1 text-parchment-800">Código da Sala</label>
-          <div class="relative">
-            <input type="text" id="join-room-id" placeholder="Ex: OP-7392" class="w-full bg-parchment-100 border-2 border-parchment-800/40 rounded-lg py-2.5 px-3 pl-9 text-sm font-semibold uppercase tracking-wider focus:outline-none focus:border-pirateRed-700">
-            <i class="fa-solid fa-compass absolute left-3 top-3.5 text-parchment-800/50 text-xs"></i>
+      <div class="lobby-controls">
+        <div class="lobby-inner">
+          <div id="room-detected-banner" class="deck-invite hidden">
+            <i class="fa-solid fa-anchor" aria-hidden="true"></i> Convite para <strong id="detected-code-badge"></strong>
           </div>
-        </div>
-
-        <div>
-          <label class="block font-heading text-xs font-bold uppercase mb-1 text-parchment-800">Nome do Personagem</label>
-          <input type="text" id="player-name" placeholder="Ex: Monkey D. Luffy" class="w-full bg-parchment-100 border-2 border-parchment-800/40 rounded-lg py-2.5 px-3 text-sm font-semibold focus:outline-none focus:border-pirateRed-700">
-        </div>
-
-        <div>
-          <label class="block font-heading text-xs font-bold uppercase mb-1 text-parchment-800">Foto do Personagem</label>
-          <div class="flex items-center gap-4">
-            <div class="w-20 h-20 rounded-lg border-2 border-dashed border-parchment-800/50 bg-parchment-100 flex items-center justify-center overflow-hidden relative shrink-0">
-              <img id="avatar-preview" class="w-full h-full object-cover hidden" alt="Avatar">
-              <i id="avatar-placeholder" class="fa-solid fa-user-ninja text-3xl text-parchment-800/40"></i>
-            </div>
-            <div class="flex-1">
-              <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
-              <button onclick="document.getElementById('avatar-input').click()" type="button" class="bg-parchment-800 hover:bg-parchment-900 text-parchment-100 font-heading text-xs py-2 px-3.5 rounded-lg shadow transition flex items-center gap-2">
-                <i class="fa-solid fa-upload"></i> Escolher Imagem
-              </button>
-              <p class="text-[10px] text-parchment-800/70 mt-1.5">Redimensionamento automático para salvar memória.</p>
-            </div>
+          <h2 id="lobby-heading">Embarque na mesa</h2>
+          <div class="lobby-tabs" aria-label="Modo de embarque">
+            <button id="tab-join-btn" type="button" onclick="switchLobbyTab('join')" aria-pressed="true">Entrar na mesa</button>
+            <button id="tab-create-btn" type="button" onclick="switchLobbyTab('create')" aria-pressed="false">Sou o mestre</button>
           </div>
+          <form id="join-form" class="lobby-form" onsubmit="event.preventDefault(); joinRoomAsPlayer()">
+            <label for="join-room-id">Código da sala</label>
+            <input id="join-room-id" type="text" required maxlength="48" autocomplete="off" spellcheck="false" placeholder="OP-7392">
+            <label for="player-name">Nome do personagem</label>
+            <input id="player-name" type="text" required maxlength="48" autocomplete="off" placeholder="Ex. Íris do Farol">
+            <div class="avatar-picker">
+              <div class="lobby-avatar">
+                <img id="avatar-preview" class="hidden" alt="Prévia do retrato">
+                <i id="avatar-placeholder" class="fa-solid fa-user" aria-hidden="true"></i>
+              </div>
+              <div>
+                <input id="avatar-input" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
+                <button type="button" class="avatar-label" onclick="document.getElementById('avatar-input').click()">Escolher retrato</button>
+                <span>Imagem opcional</span>
+              </div>
+            </div>
+            <button id="join-submit-btn" class="deck-primary" type="submit">Embarcar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+          </form>
+          <form id="create-form" class="lobby-form hidden" onsubmit="event.preventDefault(); createRoomAsGM()">
+            <p>Você dirige a cena, organiza os turnos e cuida das fichas da tripulação.</p>
+            <label for="create-room-name">Nome da sala <small>opcional</small></label>
+            <input id="create-room-name" maxlength="44" type="text" autocomplete="off" spellcheck="false" placeholder="Ex. MAR-DE-VIDRO">
+            <button id="create-submit-btn" class="deck-primary" type="submit">Criar mesa <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+          </form>
+          <button type="button" class="demo-button" onclick="createRoomAsGM(true)"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span>Experimentar uma mesa de demonstração<span>Com tempestade e fichas de exemplo</span></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+          <p id="lobby-status" class="lobby-status" role="status" hidden></p>
         </div>
-
-        <button id="join-submit-btn" onclick="joinRoomAsPlayer()" type="button" class="w-full mt-4 bg-gradient-to-r from-pirateRed-700 to-pirateRed-800 hover:from-pirateRed-600 hover:to-pirateRed-700 text-white font-pirate text-2xl py-3.5 rounded-xl shadow-lg border-2 border-gold-500/50 transition transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
-          <i class="fa-solid fa-ship"></i> ZARPAR! (ENTRAR NA TRIPULAÇÃO)
-        </button>
       </div>
-
-      <!-- GM CREATE FORM -->
-      <div id="create-form" class="space-y-4 hidden">
-        <p class="text-xs text-parchment-800 leading-relaxed">
-          Como <span class="font-bold text-pirateRed-700">Mestre RPG</span>, você terá controle em tempo real sobre vidas, recompensas (฿), cenários, mapas, navio, dados secretos e eventos dramáticos de confronto.
-        </p>
-
-        <div>
-          <label class="block font-heading text-xs font-bold uppercase mb-1 text-parchment-800">Código / Nome da Sala (Opcional)</label>
-          <input type="text" id="create-room-name" placeholder="Deixe em branco para gerar automático (Ex: OP-7392)" class="w-full bg-parchment-100 border-2 border-parchment-800/40 rounded-lg py-2.5 px-3 text-sm font-semibold uppercase focus:outline-none focus:border-pirateRed-700">
-        </div>
-
-        <button id="create-submit-btn" onclick="createRoomAsGM()" type="button" class="w-full mt-2 bg-gradient-to-r from-gold-600 to-gold-700 hover:from-gold-500 hover:to-gold-600 text-ocean-950 font-pirate text-2xl py-3.5 rounded-xl shadow-lg border-2 border-parchment-800/40 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
-          <i class="fa-solid fa-crown"></i> CRIAR MESA DE JOGO (MESTRE)
-        </button>
-        <button type="button" class="demo-button" onclick="createRoomAsGM(true)">Experimentar a tempestade em modo local</button>
-      </div>
-
-    </div>
+    </section>
   </div>
 
-  <!-- MAIN APP NAVBAR -->
-  <header class="bg-ocean-900 border-b border-gold-600/40 px-4 py-3 sticky top-0 z-30 shadow-xl">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      
-      <!-- Brand & Network Status -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-pirateRed-700 flex items-center justify-center border-2 border-gold-400 text-gold-300 font-pirate text-2xl shadow">
-          <i class="fa-solid fa-skull-crossbones"></i>
-        </div>
-        <div>
-          <h1 class="font-pirate text-2xl text-gold-400 leading-none tracking-wide">GRAND LINE VTT</h1>
-          <div class="flex items-center gap-2 mt-0.5">
-            <span id="role-badge" class="px-2 py-0.5 text-[10px] font-heading font-bold rounded bg-ocean-800 text-slate-300 uppercase tracking-wider border border-slate-700">Aguardando...</span>
-            <span id="peer-status" class="text-[11px] text-slate-400 flex items-center gap-1">
-              <span class="w-2 h-2 rounded-full bg-yellow-500 inline-block animate-pulse"></span>
-              Inicializando...
-            </span>
-          </div>
-        </div>
+  <div id="table-shell" hidden inert>
+  <header class="table-header">
+    <div class="table-bar">
+      <a class="table-brand" href="#voyage"><span class="deck-emblem"><i class="fa-solid fa-anchor" aria-hidden="true"></i></span><span>Grand Line <small>VTT</small></span></a>
+      <nav class="table-nav" aria-label="Seções da mesa">
+        <a href="#voyage"><i class="fa-solid fa-compass" aria-hidden="true"></i> Cena</a>
+        <a href="#deck-dice"><i class="fa-solid fa-dice-d20" aria-hidden="true"></i> Dados</a>
+        <a href="#deck-crew"><i class="fa-solid fa-users" aria-hidden="true"></i> Tripulação</a>
+        <a id="gm-shortcut" class="hidden" href="#gm-panel"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Mestre</a>
+      </nav>
+      <div class="table-tools">
+        <button type="button" class="deck-icon-btn" onclick="openNotebookModal()" aria-label="Diário de bordo" title="Diário de bordo"><i class="fa-solid fa-book-bookmark" aria-hidden="true"></i><span>Diário</span></button>
+        <button type="button" class="deck-icon-btn" onclick="toggleMute()" id="sound-toggle-btn" aria-label="Silenciar sons" aria-pressed="false" title="Som"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>
       </div>
-
-      <!-- Quick Action Tools (Notebook & GM Pings & Sound) -->
-      <div class="flex items-center gap-2">
-        <!-- Personal Notebook Button for Players/GM -->
-        <button onclick="openNotebookModal()" class="bg-ocean-800 hover:bg-ocean-700 text-gold-300 border border-gold-500/40 px-3 py-1.5 rounded-lg text-xs font-heading font-bold flex items-center gap-1.5 shadow transition">
-          <i class="fa-solid fa-book-bookmark text-gold-400"></i> Diário de Bordo
-        </button>
-
-        <button onclick="copyInviteLink()" class="bg-ocean-800 hover:bg-ocean-700 text-gold-400 border border-gold-600/40 px-3 py-1.5 rounded-lg text-xs font-heading font-bold flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-link"></i> <span class="hidden sm:inline">Copiar Link</span>
-        </button>
-        
-        <button onclick="toggleMute()" id="sound-toggle-btn" class="bg-ocean-800 hover:bg-ocean-700 text-slate-300 p-2 rounded-lg text-xs border border-slate-700">
-          <i class="fa-solid fa-volume-high"></i>
-        </button>
-      </div>
-
     </div>
   </header>
-
-  <!-- GM ROOM INVITE BANNER (Shown to GM upon room creation) -->
-  <div id="gm-invite-banner" class="hidden bg-gradient-to-r from-ocean-900 via-ocean-800 to-ocean-900 border-b-2 border-gold-500 p-3.5 shadow-xl">
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-500 flex items-center justify-center text-gold-400 text-xl shrink-0">
-          <i class="fa-solid fa-scroll"></i>
-        </div>
-        <div>
-          <h2 class="font-pirate text-2xl text-gold-400 leading-none">MESA DE JOGO PRONTA!</h2>
-          <p class="text-xs text-slate-300">Envie o código abaixo aos jogadores da sua tripulação.</p>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
-        <div class="bg-ocean-950 border border-gold-500/50 rounded-lg px-3 py-1.5 flex items-center gap-2 flex-1 md:flex-initial">
-          <span class="text-[10px] text-slate-400 font-heading uppercase">Código:</span>
-          <span id="banner-room-code" class="font-mono font-bold text-base text-gold-300">OP-XXXX</span>
-          <button onclick="copyRoomCodeOnly()" class="ml-2 bg-gold-600 hover:bg-gold-500 text-ocean-950 text-xs px-2.5 py-1 rounded font-heading font-bold shadow">
-            Copiar Código
-          </button>
-        </div>
-
-        <button onclick="copyInviteLink()" class="bg-pirateRed-700 hover:bg-pirateRed-600 text-white text-xs px-3.5 py-2 rounded-lg font-heading font-bold shadow border border-gold-500/40 flex items-center gap-2">
-          <i class="fa-solid fa-share-nodes"></i> Copiar Link Completo
-        </button>
-      </div>
+  <div class="table-session">
+    <div class="session-identity">
+      <span id="role-badge">Aguardando</span>
+      <span id="peer-status" role="status"><span></span> Iniciando conexão</span>
+    </div>
+    <div id="gm-invite-banner" class="session-invite hidden">
+      <button type="button" onclick="copyRoomCodeOnly()" title="Copiar código da sala"><i class="fa-solid fa-hashtag" aria-hidden="true"></i> <span id="banner-room-code"></span></button>
+      <button type="button" onclick="copyInviteLink()"><i class="fa-solid fa-link" aria-hidden="true"></i> Copiar convite</button>
     </div>
   </div>
 
-  <!-- MAIN LAYOUT CONTAINER -->
+  <main class="deck-layout">
+    <section class="deck-board" aria-label="Cena e tripulação">
   <section id="voyage" hidden data-weather="Mar aberto" aria-labelledby="voyage-title">
     <div id="cinema-sky" aria-hidden="true"></div>
     <div id="cinema-fog" aria-hidden="true"></div>
@@ -420,20 +286,15 @@
       <div class="cinema-cue-copy"><span id="cinema-cue-tag"></span><strong id="cinema-cue-title"></strong></div>
     </div>
   </section>
-  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-    <!-- LEFT / MAIN SECTION: Visual Stage, Dice Roller, Crew Grid (Cols 1-8) -->
-    <section class="lg:col-span-8 flex flex-col gap-5">
 
       <!-- 3 ORGANIZED MEDIA PROJECTION AREAS -->
-      <div class="bg-ocean-900/90 rounded-2xl border-2 border-gold-600/40 p-4 shadow-2xl flex flex-col gap-4">
+      <div class="deck-panel deck-projection">
         
         <div class="flex items-center justify-between pb-2 border-b border-slate-700/80">
           <div class="flex items-center gap-2">
             <i class="fa-solid fa-images text-gold-400 text-lg"></i>
-            <h2 class="font-heading font-bold text-sm text-gold-300 uppercase tracking-wider">Mídia & Cenário da Tripulação</h2>
+            <h2>Projeções da mesa</h2>
           </div>
-          <span class="text-[11px] font-mono text-slate-400 bg-ocean-950/70 px-2 py-0.5 rounded border border-slate-700">Transmissão do Mestre</span>
         </div>
 
         <!-- STAGE GRID: 1 Main Large + 2 Side Medium/Small Cards -->
@@ -442,7 +303,7 @@
           <!-- 1) MAIN STAGE: Cenário & Oponente (Large - Cols 1-7) -->
           <div class="md:col-span-7 flex flex-col gap-1.5">
             <span class="text-xs font-heading font-bold text-gold-400 uppercase flex items-center gap-1.5">
-              <i class="fa-solid fa-location-dot"></i> 1. Cenário & Oponente (Grande)
+              <i class="fa-solid fa-location-dot"></i> Cenário
             </span>
             <div id="stage-main-frame" class="w-full h-[280px] sm:h-[320px] bg-ocean-950/90 rounded-xl border border-slate-700 overflow-hidden relative group flex flex-col items-center justify-center shadow-inner">
               <img id="stage-main-img" class="w-full h-full object-contain hidden" alt="Cenário e Inimigo">
@@ -463,13 +324,13 @@
             <div class="flex flex-col gap-1.5 flex-1">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-heading font-bold text-gold-400 uppercase flex items-center gap-1.5">
-                  <i class="fa-solid fa-map"></i> 2. Mapa da Ilha (Médio)
+                  <i class="fa-solid fa-map"></i> Mapa da ilha
                 </span>
                 <button id="zoom-map-btn" onclick="openMapZoomModal()" class="text-[10px] text-gold-400 hover:underline hidden">
                   <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Ampliar Mapa
                 </button>
               </div>
-              <div id="stage-map-frame" onclick="openMapZoomModal()" class="w-full h-[145px] bg-ocean-950/90 rounded-xl border border-slate-700 overflow-hidden relative cursor-pointer group flex flex-col items-center justify-center shadow-inner">
+              <div id="stage-map-frame" class="w-full h-[145px] bg-ocean-950/90 rounded-xl border border-slate-700 overflow-hidden relative group flex flex-col items-center justify-center shadow-inner">
                 <img id="stage-map-img" class="w-full h-full object-cover hidden group-hover:scale-105 transition-all duration-300" alt="Mapa da Ilha">
                 <div id="stage-map-placeholder" class="text-center p-3 text-slate-500">
                   <i class="fa-solid fa-map-location-dot text-3xl mb-1 text-slate-700"></i>
@@ -484,7 +345,7 @@
             <!-- 3) BARCO DA TRIPULAÇÃO (Small) -->
             <div class="flex flex-col gap-1.5">
               <span class="text-xs font-heading font-bold text-gold-400 uppercase flex items-center gap-1.5">
-                <i class="fa-solid fa-anchor"></i> 3. Barco da Tripulação (Pequeno)
+                <i class="fa-solid fa-anchor"></i> Navio
               </span>
               <div id="stage-ship-frame" class="w-full h-[115px] bg-ocean-950/90 rounded-xl border border-slate-700 overflow-hidden relative flex items-center gap-3 p-2 shadow-inner">
                 <div class="w-24 h-full rounded-lg bg-ocean-900 border border-slate-800 overflow-hidden shrink-0 flex items-center justify-center">
@@ -506,13 +367,13 @@
       </div>
 
       <!-- CENTRAL PUBLIC DICE ROLLER -->
-      <div class="parchment-bg text-parchment-900 rounded-2xl wood-border p-5 shadow-2xl relative">
-        <div class="flex items-center justify-between mb-4 border-b-2 border-parchment-800/20 pb-2">
+      <section id="deck-dice" class="deck-panel">
+        <div class="deck-panel-heading">
           <div class="flex items-center gap-2">
-            <i class="fa-solid fa-dice-d20 text-pirateRed-700 text-3xl"></i>
+            <i class="fa-solid fa-dice-d20 deck-gold" aria-hidden="true"></i>
             <div>
-              <h2 class="font-pirate text-2xl text-pirateRed-800 leading-none">DADO CENTRAL DA TRIPULAÇÃO</h2>
-              <span id="dice-range-label" class="text-[11px] font-heading font-bold text-parchment-800/80">Intervalo: 1 a 20</span>
+              <h2>Dados da tripulação</h2>
+              <span id="dice-range-label" class="deck-muted">Intervalo de 1 a 20</span>
             </div>
           </div>
           <span id="dice-turn-indicator" class="text-xs font-heading font-bold px-3 py-1 rounded-full bg-parchment-800/10 border border-parchment-800/30 text-parchment-800">
@@ -520,23 +381,21 @@
           </span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+        <div class="deck-dice-body">
           
           <!-- Last Result Display -->
-          <div class="flex flex-col items-center justify-center bg-parchment-100 rounded-xl p-4 border-2 border-parchment-800/30 text-center min-h-[130px] shadow-inner">
-            <span class="text-[10px] font-heading font-bold uppercase text-parchment-800/60 mb-1">Último Resultado</span>
-            <div id="dice-result-val" class="font-pirate text-6xl text-pirateRed-700 leading-none my-1">
-              --
+          <div class="dice-readout" aria-live="polite">
+            <div class="dice-token"><div id="dice-result-val">—</div></div>
+            <div>
+              <span class="deck-label">Último resultado</span>
+              <p id="dice-roller-name">Aguardando a primeira rolagem</p>
             </div>
-            <p id="dice-roller-name" class="font-heading text-xs font-bold text-parchment-800">
-              Aguardando giro...
-            </p>
           </div>
 
           <!-- Roll Button -->
           <div class="flex flex-col gap-3 justify-center">
-            <button id="roll-central-btn" onclick="requestCentralRoll()" class="w-full bg-gradient-to-r from-pirateRed-700 to-pirateRed-800 hover:from-pirateRed-600 hover:to-pirateRed-700 text-white font-pirate text-3xl py-4 rounded-xl shadow-lg border-2 border-gold-500/50 transition transform hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-3">
-              <i class="fa-solid fa-dice-three text-gold-400"></i> GIRAR DADO!
+            <button type="button" id="roll-central-btn" onclick="requestCentralRoll()" class="deck-primary">
+              <i class="fa-solid fa-dice-d20" aria-hidden="true"></i> Rolar dado
             </button>
             <p id="roll-lock-notice" class="text-[11px] text-center font-semibold text-pirateRed-800 hidden">
               <i class="fa-solid fa-lock mr-1"></i> Giro restrito pelo Mestre no momento.
@@ -544,37 +403,58 @@
           </div>
 
         </div>
-      </div>
+      </section>
 
       <!-- PLAYERS / CREW WANTED POSTER GRID -->
-      <div class="bg-ocean-900/90 rounded-2xl border-2 border-gold-600/40 p-4 shadow-xl">
-        <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-700">
+      <section id="deck-crew" class="deck-panel">
+        <div class="deck-panel-heading">
           <div class="flex items-center gap-2">
             <i class="fa-solid fa-users text-gold-400 text-lg"></i>
-            <h2 class="font-heading font-bold text-sm text-gold-300 uppercase tracking-wider">Tripulantes em Campo (<span id="crew-count">0</span>)</h2>
+            <h2>Tripulação</h2>
           </div>
+          <span id="crew-count" class="crew-count" aria-label="Número de tripulantes">0</span>
         </div>
 
         <div id="players-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
           <!-- Dynamic Wanted Cards Injected Here -->
         </div>
-      </div>
+      </section>
 
     </section>
 
     <!-- RIGHT SECTION: GM Controls OR Player Guide (Cols 9-12) -->
-    <aside class="lg:col-span-4 flex flex-col gap-5">
+    <aside class="deck-sidebar" aria-label="Controles e atividade">
 
       <!-- GM CONTROL PANEL (Visible ONLY to GM Host) -->
-      <div id="gm-panel" class="bg-ocean-900 border-2 border-gold-500 rounded-2xl p-4 shadow-2xl space-y-4 hidden">
-        <details class="helm" open>
-          <summary>Ponte de comando</summary>
+      <div id="gm-panel" class="deck-panel space-y-4 hidden" tabindex="-1">
+        <div class="deck-panel-heading">
+          <div>
+            <span class="deck-label">Painel do mestre</span>
+            <h2>Ponte de comando</h2>
+          </div>
+          <i class="fa-solid fa-compass deck-gold gm-compass" aria-hidden="true"></i>
+        </div>
+        <div class="gm-tabs" aria-label="Ferramentas do mestre">
+          <button type="button" id="gmtab-btn-scene" onclick="switchGmTab('scene')" aria-pressed="true"><i class="fa-solid fa-compass" aria-hidden="true"></i> Cena</button>
+          <button type="button" id="gmtab-btn-players" onclick="switchGmTab('players')" aria-pressed="false"><i class="fa-solid fa-users" aria-hidden="true"></i> Fichas</button>
+          <button type="button" id="gmtab-btn-media" onclick="switchGmTab('media')" aria-pressed="false"><i class="fa-solid fa-images" aria-hidden="true"></i> Mídia</button>
+          <button type="button" id="gmtab-btn-dice" onclick="switchGmTab('dice')" aria-pressed="false"><i class="fa-solid fa-dice-d20" aria-hidden="true"></i> Dados</button>
+          <button type="button" id="gmtab-btn-events" onclick="switchGmTab('events')" aria-pressed="false"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Efeitos</button>
+          <button type="button" id="gmtab-btn-npc" onclick="switchGmTab('npc')" aria-pressed="false"><i class="fa-solid fa-chess-knight" aria-hidden="true"></i> NPCs</button>
+          <button type="button" id="gmtab-btn-script" onclick="switchGmTab('script')" aria-pressed="false"><i class="fa-solid fa-scroll" aria-hidden="true"></i> Roteiro</button>
+        </div>
+
+        <section id="gmtab-scene" class="helm">
+          <div class="scene-library">
+            <label for="scene-saved">Cenas preparadas</label>
+            <div><select id="scene-saved" onchange="loadScenePreset(this.value)" aria-label="Escolher cena preparada"><option value="">Selecionar cena</option></select><button type="button" onclick="saveScenePreset()" title="Guardar a cena no navegador" aria-label="Guardar cena"><i class="fa-solid fa-bookmark" aria-hidden="true"></i></button></div>
+          </div>
           <form onsubmit="publishScene(event)">
             <label>Cena atual<input id="scene-name" maxlength="80" required placeholder="Porto de Loguetown"></label>
             <label>Objetivo da tripulação<input id="scene-goal" maxlength="160" placeholder="Encontrar o navegador antes da maré subir"></label>
             <button class="primary">Publicar cena</button>
           </form>
-          <fieldset class="helm-effects">
+          <fieldset class="helm-effects cinema-options">
             <legend>Clima ao vivo</legend>
             <div class="helm-weather" id="scene-weather">
               <button type="button" data-weather="Mar aberto" onclick="setSceneWeather(this.dataset.weather)">Mar aberto</button>
@@ -589,7 +469,7 @@
               </select>
             </label>
           </fieldset>
-          <fieldset class="helm-effects">
+          <fieldset class="helm-effects cinema-options">
             <legend>Cenas de impacto</legend>
             <div class="helm-weather">
               <button type="button" onclick="sendSceneCue('thunder')">Trovão</button>
@@ -599,40 +479,19 @@
               <button type="button" onclick="triggerSessionEndEvent()">Fim da sessão</button>
             </div>
           </fieldset>
-          <div class="helm-actions"><button onclick="changeScene('round')">Avançar rodada</button><button id="pause-scene" onclick="changeScene('pause')">Pausar rolagens</button></div>
-        </details>
-        <div class="flex items-center justify-between border-b border-gold-500/30 pb-3">
-          <div class="flex items-center gap-2 text-gold-400">
-            <i class="fa-solid fa-crown text-xl"></i>
-            <h2 class="font-pirate text-2xl tracking-wide">PAINEL DO MESTRE RPG</h2>
-          </div>
-          <span class="text-[10px] font-heading bg-gold-500/20 text-gold-300 border border-gold-500/40 px-2 py-0.5 rounded">Host</span>
-        </div>
-
-        <!-- GM TOOL TABS -->
-        <div class="flex flex-wrap rounded-lg bg-ocean-950 p-1 border border-slate-700 text-xs font-heading font-bold gap-1">
-          <button onclick="switchGmTab('players')" id="gmtab-btn-players" class="flex-1 py-1.5 px-2 rounded text-gold-400 bg-ocean-800 shadow">
-            Tripulação
-          </button>
-          <button onclick="switchGmTab('media')" id="gmtab-btn-media" class="flex-1 py-1.5 px-2 rounded text-slate-400 hover:text-slate-200">
-            Mídia
-          </button>
-          <button onclick="switchGmTab('events')" id="gmtab-btn-events" class="flex-1 py-1.5 px-2 rounded text-slate-400 hover:text-slate-200">
-            Eventos
-          </button>
-          <button onclick="switchGmTab('dice')" id="gmtab-btn-dice" class="flex-1 py-1.5 px-2 rounded text-slate-400 hover:text-slate-200">
-            Dados
-          </button>
-          <button onclick="switchGmTab('npc')" id="gmtab-btn-npc" class="flex-1 py-1.5 px-2 rounded text-slate-400 hover:text-slate-200">
-            Inimigos
-          </button>
-          <button onclick="switchGmTab('script')" id="gmtab-btn-script" class="flex-1 py-1.5 px-2 rounded text-slate-400 hover:text-slate-200">
-            Roteiro
-          </button>
-        </div>
+          <fieldset class="helm-effects">
+            <legend>Turnos e dados</legend>
+            <div class="helm-weather">
+              <button type="button" id="next-turn-btn" onclick="advanceTurn()">Próximo turno</button>
+              <button type="button" onclick="changeScene('round')">Avançar rodada</button>
+              <button type="button" id="pause-scene" onclick="changeScene('pause')">Pausar rolagens</button>
+              <button type="button" onclick="changeDicePermission('ALL')">Liberar para todos</button>
+            </div>
+          </fieldset>
+        </section>
 
         <!-- TAB 1: GM PLAYER MANAGEMENT (HP, NEGATIVE HP, BOUNTY EDITOR, STATUS INCLUDING LAW ROOM) -->
-        <div id="gmtab-players" class="space-y-4">
+        <div id="gmtab-players" class="space-y-4 hidden">
           <h3 class="text-xs font-heading font-bold text-slate-300 uppercase">Vida, Recompensa (฿) & Status dos Jogadores</h3>
           
           <div id="gm-players-list" class="space-y-3.5 max-h-[460px] overflow-y-auto pr-1">
@@ -642,7 +501,7 @@
 
         <!-- TAB 2: MEDIA & VISUAL PROJECTIONS (Cenário, Mapa da Ilha, Barco) -->
         <div id="gmtab-media" class="space-y-4 hidden">
-          <h3 class="text-xs font-heading font-bold text-gold-400 uppercase">Enviar Mídia para os 3 Espaços Visualizadores</h3>
+          <h3 class="text-xs font-heading font-bold text-gold-400 uppercase">Imagens da mesa</h3>
           
           <!-- Slot 1: Cenário & Oponente (Grande) -->
           <div class="bg-ocean-950 p-3 rounded-xl border border-slate-700 space-y-2">
@@ -661,7 +520,7 @@
 
           <!-- Slot 2: Mapa da Ilha (Médio) -->
           <div class="bg-ocean-950 p-3 rounded-xl border border-slate-700 space-y-2">
-            <span class="text-xs font-heading font-bold text-slate-200 block">2. Mapa da Ilha (Médio)</span>
+            <span class="text-xs font-heading font-bold text-slate-200 block">Mapa da ilha</span>
             <input type="file" id="gm-map-file" accept="image/*" class="hidden" onchange="handleMediaUpload(event, 'map')">
             <div class="flex gap-2">
               <button onclick="document.getElementById('gm-map-file').click()" class="flex-1 bg-ocean-800 hover:bg-ocean-700 border border-slate-600 text-slate-200 text-xs py-1.5 rounded">
@@ -675,7 +534,7 @@
 
           <!-- Slot 3: Barco da Tripulação (Pequeno) -->
           <div class="bg-ocean-950 p-3 rounded-xl border border-slate-700 space-y-2">
-            <span class="text-xs font-heading font-bold text-slate-200 block">3. Barco da Tripulação (Pequeno)</span>
+            <span class="text-xs font-heading font-bold text-slate-200 block">Navio</span>
             <input type="text" id="gm-ship-name-input" placeholder="Nome do Barco (Ex: Thousand Sunny)" class="w-full bg-ocean-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-100">
             <input type="file" id="gm-ship-file" accept="image/*" class="hidden" onchange="handleMediaUpload(event, 'ship')">
             <div class="flex gap-2">
@@ -816,49 +675,46 @@
       </div>
 
       <!-- PLAYER GUIDE CARD -->
-      <div id="player-guide-panel" class="bg-ocean-900 border border-gold-600/30 rounded-2xl p-4 shadow-xl space-y-3">
-        <div class="flex items-center gap-2 text-gold-400">
-          <i class="fa-solid fa-scroll text-lg"></i>
-          <h2 class="font-heading font-bold text-sm uppercase">Guia do Tripulante</h2>
-        </div>
-        <p class="text-xs text-slate-300 leading-relaxed">
-          Suas informações e barra de vida são atualizadas em tempo real pelo Mestre RPG.
-        </p>
-        <button onclick="openNotebookModal()" class="w-full bg-gradient-to-r from-gold-600 to-gold-700 hover:from-gold-500 hover:to-gold-600 text-ocean-950 font-heading font-bold text-xs py-2.5 rounded-xl shadow flex items-center justify-center gap-2">
-          <i class="fa-solid fa-book-bookmark"></i> Abrir Meu Diário de Bordo
-        </button>
-      </div>
+      <section id="player-guide-panel" class="deck-panel">
+        <div class="deck-panel-heading"><h2>Sua ficha</h2></div>
+        <div id="personal-sheet" class="personal-sheet"><p class="deck-muted">Aguardando a ficha da tripulação…</p></div>
+      </section>
+      <section class="deck-panel" aria-labelledby="activity-heading">
+        <div class="deck-panel-heading"><h2 id="activity-heading">Atividade da mesa</h2><i class="fa-solid fa-list-ul deck-gold" aria-hidden="true"></i></div>
+        <ol id="session-log" class="session-log" aria-live="polite"><li class="deck-muted">Cenas, turnos e rolagens aparecem aqui.</li></ol>
+      </section>
 
     </aside>
   </main>
+  </div>
 
   <!-- MODAL: PERSONAL PLAYER NOTEBOOK ("Diário de Bordo Pessoal") -->
-  <div id="notebook-modal" class="fixed inset-0 z-50 bg-ocean-950/90 backdrop-blur-md flex items-center justify-center p-4 hidden">
+  <dialog id="notebook-modal" class="deck-dialog" aria-labelledby="notebook-heading">
     <div class="max-w-2xl w-full parchment-bg text-parchment-900 rounded-2xl wood-border p-6 shadow-2xl relative flex flex-col max-h-[90vh]">
       
       <div class="flex items-center justify-between border-b-2 border-parchment-800/20 pb-3 mb-4">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-book-bookmark text-pirateRed-700 text-2xl"></i>
           <div>
-            <h2 class="font-pirate text-3xl text-pirateRed-800 leading-none">DIÁRIO DE BORDO PESSOAL</h2>
+            <h2 id="notebook-heading">Diário de bordo</h2>
             <p class="text-[10px] font-heading font-bold text-parchment-800/70">Anotações salvas no seu navegador</p>
           </div>
         </div>
-        <button onclick="closeNotebookModal()" class="text-parchment-800 hover:text-pirateRed-700 text-2xl font-bold px-2">
+        <button type="button" onclick="closeNotebookModal()" aria-label="Fechar diário" class="text-2xl font-bold px-2">
           &times;
         </button>
       </div>
 
       <!-- Notebook Tabs -->
       <div class="flex rounded-lg bg-parchment-800/15 p-1 mb-4 text-xs font-heading font-bold gap-1">
-        <button onclick="switchNotebookTab('items')" id="nbtab-btn-items" class="flex-1 py-2 rounded bg-pirateRed-700 text-white shadow">
-          🎒 Inventário & Itens
+        <button onclick="switchNotebookTab('items')" id="nbtab-btn-items" aria-pressed="true" class="flex-1 py-2 rounded">
+          Inventário
         </button>
-        <button onclick="switchNotebookTab('npcs')" id="nbtab-btn-npcs" class="flex-1 py-2 rounded text-parchment-800 hover:bg-parchment-800/10">
-          👥 Pessoas Conhecidas
+        <button onclick="switchNotebookTab('npcs')" id="nbtab-btn-npcs" aria-pressed="false" class="flex-1 py-2 rounded">
+          Contatos
         </button>
-        <button onclick="switchNotebookTab('notes')" id="nbtab-btn-notes" class="flex-1 py-2 rounded text-parchment-800 hover:bg-parchment-800/10">
-          📝 Anotações & Objetivos
+        <button onclick="switchNotebookTab('notes')" id="nbtab-btn-notes" aria-pressed="false" class="flex-1 py-2 rounded">
+          Anotações
         </button>
       </div>
 
@@ -866,34 +722,32 @@
       <div class="flex-1 overflow-y-auto pr-1 space-y-3">
         <!-- 1. Inventory & Items -->
         <div id="nbtab-items" class="space-y-2">
-          <label class="block text-xs font-heading font-bold uppercase text-parchment-800">Seus Itens, Armas, Berries & Akuma no Mi</label>
+          <label for="nb-input-items" class="block text-xs font-heading font-bold uppercase text-parchment-800">Seus itens e recompensas</label>
           <textarea id="nb-input-items" oninput="savePersonalNotebook()" placeholder="- Espada Meito&#10;- Log Pose da Grand Line&#10;- Dials de Skypiea..." class="w-full h-60 bg-parchment-100 border-2 border-parchment-800/30 rounded-xl p-3 text-xs font-mono text-parchment-900 focus:outline-none focus:border-pirateRed-700 leading-relaxed resize-none"></textarea>
         </div>
 
         <!-- 2. NPCs Known -->
         <div id="nbtab-npcs" class="space-y-2 hidden">
-          <label class="block text-xs font-heading font-bold uppercase text-parchment-800">Aliados, Inimigos & Contatos Encontrados</label>
+          <label for="nb-input-npcs" class="block text-xs font-heading font-bold uppercase text-parchment-800">Aliados, inimigos e contatos</label>
           <textarea id="nb-input-npcs" oninput="savePersonalNotebook()" placeholder="- Silvers Rayleigh (Treinador)&#10;- Capitão Smoker (Marinha perseguindo a tripulação)&#10;- Ferreiro de Wano..." class="w-full h-60 bg-parchment-100 border-2 border-parchment-800/30 rounded-xl p-3 text-xs font-mono text-parchment-900 focus:outline-none focus:border-pirateRed-700 leading-relaxed resize-none"></textarea>
         </div>
 
         <!-- 3. Notes & Clues -->
         <div id="nbtab-notes" class="space-y-2 hidden">
-          <label class="block text-xs font-heading font-bold uppercase text-parchment-800">Pistas de Poneglyphs, Missões & Segredos</label>
+          <label for="nb-input-notes" class="block text-xs font-heading font-bold uppercase text-parchment-800">Pistas, missões e objetivos</label>
           <textarea id="nb-input-notes" oninput="savePersonalNotebook()" placeholder="- Encontrar o Poneglyph Vermelho em Egghead&#10;- Segredo do Século Perdido..." class="w-full h-60 bg-parchment-100 border-2 border-parchment-800/30 rounded-xl p-3 text-xs font-mono text-parchment-900 focus:outline-none focus:border-pirateRed-700 leading-relaxed resize-none"></textarea>
         </div>
       </div>
 
     </div>
-  </div>
+  </dialog>
 
   <!-- MODAL: FULLSCREEN MAP ZOOM INSPECTION -->
-  <div id="map-zoom-modal" class="fixed inset-0 z-50 bg-ocean-950/95 backdrop-blur-md flex items-center justify-center p-4 hidden">
+  <dialog id="map-zoom-modal" class="deck-dialog" aria-labelledby="map-zoom-heading">
     <div class="max-w-5xl w-full bg-ocean-900 rounded-2xl border-2 border-gold-500 p-4 shadow-2xl relative flex flex-col max-h-[92vh]">
       <div class="flex items-center justify-between pb-3 border-b border-slate-700">
-        <div class="flex items-center gap-2 text-gold-400 font-heading font-bold text-sm">
-          <i class="fa-solid fa-map-location-dot"></i> Inspeção Detalhada do Mapa da Ilha
-        </div>
-        <button onclick="closeMapZoomModal()" class="text-slate-400 hover:text-gold-400 text-2xl font-bold px-2">
+        <h2 id="map-zoom-heading">Mapa da ilha</h2>
+        <button type="button" onclick="closeMapZoomModal()" aria-label="Fechar mapa" class="text-2xl font-bold px-2">
           &times;
         </button>
       </div>
@@ -901,7 +755,7 @@
         <img id="map-zoom-img" class="max-w-full max-h-[75vh] object-contain rounded-lg" alt="Mapa Expandido">
       </div>
     </div>
-  </div>
+  </dialog>
 
   <script src="cinema.js"></script>
   <!-- JAVASCRIPT ENGINE -->
@@ -919,12 +773,14 @@
     let isGM = false;
     let peer = null;
     let roomId = null;
-    let connections = {};
+    let connections = Object.create(null);
     let gmConnection = null;
     
     let broadcastChannel = null;
     let isLocalFallback = false;
     let localJoinTimer = null;
+    let peerAttemptTimer = null;
+    let peerLibrary = null;
 
     let myPlayerInfo = {
       id: null,
@@ -946,10 +802,94 @@
       diceConfig: { min: 1, max: 20 },
       dicePermission: 'ALL',
       lastRoll: { value: null, rollerName: 'Ninguém' },
+      log: [],
       players: {}
     };
 
     let npcs = [];
+    let nextLogId = 0;
+    let savedScenes = [];
+    let draftedScene = null;
+    const sceneStorageKey = 'grandline_saved_scenes';
+    const sceneCueLabels = {
+      thunder: 'Trovão', surge: 'Onda gigante', battle: 'Confronto iniciado',
+      alert: 'Alerta à tripulação', end: 'Fim da sessão', slash: 'Golpe de espada',
+      horn: 'Trombeta de batalha', victory: 'Vitória', pause: 'Rolagens pausadas',
+      resume: 'Rolagens liberadas'
+    };
+
+    function sceneFields() {
+      return {
+        name: document.getElementById('scene-name').value.trim(),
+        goal: document.getElementById('scene-goal').value.trim(),
+        weather: draftedScene?.weather ?? gameState.scene.weather,
+        intensity: draftedScene?.intensity ?? gameState.scene.intensity
+      };
+    }
+
+    function renderScenePresets() {
+      const menu = document.getElementById('scene-saved');
+      menu.replaceChildren(
+        new Option('Selecionar cena', ''),
+        ...savedScenes.map((scene, index) => new Option(scene.name + ' · ' + scene.weather, String(index)))
+      );
+    }
+
+    function saveScenePreset() {
+      if (!isGM) return;
+      const scene = sceneFields();
+      if (!scene.name) return showToast('Escreva um nome para guardar a cena.', 'warning');
+      const index = savedScenes.findIndex(item => item.name.toLowerCase() === scene.name.toLowerCase());
+      const next = [...savedScenes];
+      if (index === -1) next.unshift(scene);
+      else next[index] = scene;
+      try {
+        localStorage.setItem(sceneStorageKey, JSON.stringify(next));
+        savedScenes = next;
+        renderScenePresets();
+        showToast('Cena guardada neste navegador.', 'success');
+      } catch {
+        showToast('O navegador não conseguiu guardar a cena.', 'error');
+      }
+    }
+
+    function loadScenePreset(value) {
+      if (!isGM) return;
+      draftedScene = value === '' ? null : savedScenes[Number(value)];
+      if (!draftedScene) return;
+      document.getElementById('scene-name').value = draftedScene.name;
+      document.getElementById('scene-goal').value = draftedScene.goal;
+      showToast('Cena carregada. Publique para exibir à tripulação.', 'info');
+    }
+
+    function createSessionEntry(kind, title, detail = '') {
+      return { id: ++nextLogId, kind, title, detail, time: Date.now() };
+    }
+
+    function receiveSessionEntry(entry) {
+      if (!entry) return;
+      gameState.log ??= [];
+      if (gameState.log.some(item => item.id === entry.id)) return;
+      gameState.log = [entry, ...gameState.log].slice(0, 18);
+      renderSessionLog();
+    }
+
+    function renderSessionLog() {
+      const list = document.getElementById('session-log');
+      const entries = gameState.log ?? [];
+      if (!entries.length) return;
+      const clock = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      list.replaceChildren(...entries.map(entry => {
+        const row = document.createElement('li');
+        row.dataset.kind = entry.kind;
+        const title = document.createElement('strong');
+        title.textContent = entry.title;
+        const detail = document.createElement('small');
+        detail.textContent = entry.detail ? clock.format(entry.time) + ' · ' + entry.detail : clock.format(entry.time);
+        row.append(title, detail);
+        return row;
+      }));
+    }
 
     function renderScene() {
       const scene = gameState.scene;
@@ -977,14 +917,12 @@
     function publishScene(event) {
       event.preventDefault();
       if (!isGM) return;
-      const name = document.getElementById('scene-name').value.trim();
-      if (!name) return showToast('Dê um nome à cena.', 'warning');
-      Object.assign(gameState.scene, {
-        name,
-        goal: document.getElementById('scene-goal').value.trim(),
-        round: 1
-      });
-      syncScene('chapter', name);
+      const scene = sceneFields();
+      if (!scene.name) return showToast('Dê um nome à cena.', 'warning');
+      Object.assign(gameState.scene, scene, { round: 1 });
+      draftedScene = null;
+      document.getElementById('scene-saved').value = '';
+      syncScene('chapter', scene.name);
     }
 
     function changeScene(action) {
@@ -997,25 +935,31 @@
 
     function setSceneWeather(weather) {
       if (!isGM || gameState.scene.weather === weather) return;
+      draftedScene = null;
+      document.getElementById('scene-saved').value = '';
       gameState.scene.weather = weather;
       syncScene(weather === 'Tempestade' ? 'thunder' : 'weather', weather);
     }
 
     function setSceneIntensity(intensity) {
       if (!isGM || ![1, 2, 3].includes(intensity)) return;
+      draftedScene = null;
+      document.getElementById('scene-saved').value = '';
       gameState.scene.intensity = intensity;
       syncScene();
     }
 
     function syncScene(cue, title) {
-      const payload = { type: 'SCENE_UPDATE', scene: gameState.scene, cue, title };
+      const entry = cue ? createSessionEntry('scene', title || sceneCueLabels[cue]) : null;
+      const payload = { type: 'SCENE_UPDATE', scene: gameState.scene, cue, title, entry };
       sendToCrew(payload);
       handlePlayerIncomingData(payload);
     }
 
     function sendSceneCue(cue) {
       if (!isGM) return;
-      const payload = { type: 'SCENE_CUE', cue };
+      const entry = createSessionEntry('scene', sceneCueLabels[cue]);
+      const payload = { type: 'SCENE_CUE', cue, entry };
       sendToCrew(payload);
       handlePlayerIncomingData(payload);
     }
@@ -1037,11 +981,20 @@
         switchLobbyTab('join');
       }
 
-      const savedNotes = localStorage.getItem('grandline_gm_script');
-      if (savedNotes) {
-        document.getElementById('gm-notes-textarea').value = savedNotes;
+      try {
+        const savedNotes = localStorage.getItem('grandline_gm_script');
+        if (savedNotes) document.getElementById('gm-notes-textarea').value = savedNotes;
+        const library = JSON.parse(localStorage.getItem(sceneStorageKey) || '[]');
+        if (Array.isArray(library)) {
+          savedScenes = library.filter(scene => typeof scene?.name === 'string' && typeof scene.goal === 'string' &&
+            ['Mar aberto', 'Tempestade', 'Neblina', 'Noite', 'Porto'].includes(scene.weather) &&
+            [1, 2, 3].includes(scene.intensity));
+        }
+      } catch (error) {
+        console.warn('Armazenamento de cenas indisponível:', error);
       }
 
+      renderScenePresets();
       loadPersonalNotebook();
     });
 
@@ -1052,17 +1005,82 @@
       const joinBtn = document.getElementById('tab-join-btn');
       const createBtn = document.getElementById('tab-create-btn');
 
-      if (tab === 'join') {
-        joinForm.classList.remove('hidden');
-        createForm.classList.add('hidden');
-        joinBtn.className = "flex-1 py-2.5 font-heading font-bold text-sm rounded-md transition-all bg-pirateRed-700 text-white shadow";
-        createBtn.className = "flex-1 py-2.5 font-heading font-bold text-sm rounded-md transition-all text-parchment-800 hover:bg-parchment-800/10";
-      } else {
-        createForm.classList.remove('hidden');
-        joinForm.classList.add('hidden');
-        createBtn.className = "flex-1 py-2.5 font-heading font-bold text-sm rounded-md transition-all bg-pirateRed-700 text-white shadow";
-        joinBtn.className = "flex-1 py-2.5 font-heading font-bold text-sm rounded-md transition-all text-parchment-800 hover:bg-parchment-800/10";
+      const joining = tab === 'join';
+      joinForm.classList.toggle('hidden', !joining);
+      createForm.classList.toggle('hidden', joining);
+      joinBtn.setAttribute('aria-pressed', String(joining));
+      createBtn.setAttribute('aria-pressed', String(!joining));
+      document.getElementById('lobby-heading').textContent = joining ? 'Embarque na mesa' : 'Crie sua mesa';
+    }
+
+    function setLobbyStatus(message = '', busy = false) {
+      const note = document.getElementById('lobby-status');
+      note.hidden = !message;
+      note.textContent = message;
+      for (const button of document.querySelectorAll('#join-submit-btn, #create-submit-btn, .demo-button')) {
+        button.disabled = busy;
       }
+    }
+
+    function waitForPeer(message) {
+      clearTimeout(peerAttemptTimer);
+      setLobbyStatus(message, true);
+      peerAttemptTimer = setTimeout(() => {
+        failPeerAttempt('A conexão demorou demais. Confira a sala e tente novamente.');
+      }, 17000);
+      return peerAttemptTimer;
+    }
+
+    function loadPeerJS() {
+      if (window.Peer) return Promise.resolve(window.Peer);
+      if (peerLibrary) return peerLibrary;
+      const sources = [
+        'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+        'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'
+      ];
+      peerLibrary = (async () => {
+        for (const source of sources) {
+          const loaded = await new Promise(resolve => {
+            const script = document.createElement('script');
+            const finish = () => {
+              clearTimeout(timer);
+              script.remove();
+              resolve(window.Peer);
+            };
+            const timer = setTimeout(finish, 6000);
+            script.addEventListener('load', finish, { once: true });
+            script.addEventListener('error', finish, { once: true });
+            script.src = source;
+            document.head.append(script);
+          });
+          if (loaded) return loaded;
+        }
+        throw new Error('PeerJS indisponível');
+      })().catch(error => {
+        peerLibrary = null;
+        throw error;
+      });
+      return peerLibrary;
+    }
+
+    function failPeerAttempt(message) {
+      clearTimeout(peerAttemptTimer);
+      peerAttemptTimer = null;
+      const previousPeer = peer;
+      peer = null;
+      previousPeer?.destroy();
+      setLobbyStatus(message);
+    }
+
+    function showTable(role) {
+      clearTimeout(peerAttemptTimer);
+      peerAttemptTimer = null;
+      setLobbyStatus();
+      document.body.dataset.tableRole = role;
+      document.getElementById('lobby-screen').classList.add('hidden');
+      const table = document.getElementById('table-shell');
+      table.hidden = false;
+      table.inert = false;
     }
 
     // AVATAR UPLOAD WITH CANVAS COMPRESSION
@@ -1071,6 +1089,7 @@
       if (!file) return;
 
       compressImage(file, 260, 0.75, (base64) => {
+        if (event.target.files[0] !== file) return;
         myPlayerInfo.avatar = base64;
         const preview = document.getElementById('avatar-preview');
         const placeholder = document.getElementById('avatar-placeholder');
@@ -1080,55 +1099,67 @@
       });
     }
 
-    function compressImage(file, maxWidth, quality, callback) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
+    async function compressImage(file, maxSize, quality, callback) {
+      if (file.size > 20 * 1024 * 1024) return showToast('Escolha uma imagem de até 20 MB.', 'warning');
+      const url = URL.createObjectURL(file);
+      try {
+          const img = new Image();
+          img.src = url;
+          await img.decode();
+          const scale = Math.min(1, maxSize / Math.max(img.naturalWidth, img.naturalHeight));
           const canvas = document.createElement('canvas');
-          let width = img.width;
-          let height = img.height;
-
-          if (width > maxWidth) {
-            height = Math.round((height * maxWidth) / width);
-            width = maxWidth;
-          }
-
-          canvas.width = width;
-          canvas.height = height;
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
           const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           callback(canvas.toDataURL('image/jpeg', quality));
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+      } catch {
+        showToast('O navegador não conseguiu abrir essa imagem.', 'error');
+      } finally {
+        URL.revokeObjectURL(url);
+      }
     }
 
     // CREATE ROOM AS GM
-    function createRoomAsGM(demo = false) {
+    async function createRoomAsGM(demo = false) {
+      if (peerAttemptTimer || localJoinTimer) return;
       AudioFX.unlock();
-      const inputCode = document.getElementById('create-room-name').value.trim().toUpperCase();
+      const inputCode = document.getElementById('create-room-name').value.trim().toUpperCase().replace(/\s+/g, '-');
+      if (!demo && inputCode && !/^[A-Z0-9_-]+$/.test(inputCode)) {
+        return setLobbyStatus('Use letras sem acento, números, hífen ou sublinhado no nome da sala.');
+      }
       const cleanRandom = 'OP-' + Math.floor(1000 + Math.random() * 9000);
       roomId = inputCode ? (inputCode.startsWith('OP-') || inputCode.startsWith('GRAND-') ? inputCode : 'OP-' + inputCode) : cleanRandom;
 
       isGM = true;
       if (demo) {
         gameState.scene = { ...gameState.scene, name: 'Mar revolto', weather: 'Tempestade', goal: 'Atravesse a tormenta com a tripulação.' };
+        gameState.players = {
+          demo_iris: { id: 'demo_iris', name: 'Íris do Farol', hp: 72, maxHp: 85, bounty: 2400000, status: [], avatar: '' },
+          demo_bento: { id: 'demo_bento', name: 'Bento Maré Alta', hp: 49, maxHp: 70, bounty: 1800000, status: ['Haki'], avatar: '' }
+        };
+        npcs = [{ id: 1, name: 'Vigia do recife', hp: 40, maxHp: 40 }];
+        receiveSessionEntry(createSessionEntry('scene', 'Mar revolto', 'Mesa de demonstração'));
         activateLocalFallback();
         return;
       }
 
+      const attempt = waitForPeer('Criando a mesa ao vivo…');
       try {
-        peer = new Peer(roomId, PEER_CONFIG);
+        const Peer = await loadPeerJS();
+        if (peerAttemptTimer !== attempt) return;
+        const candidate = new Peer(roomId, PEER_CONFIG);
+        peer = candidate;
 
-        peer.on('open', (id) => {
+        candidate.on('open', (id) => {
+          if (peer !== candidate) return;
           roomId = id;
           setupGMInterface();
           showToast('Sala de Mestre Criada!', 'success');
         });
 
-        peer.on('connection', (conn) => {
+        candidate.on('connection', (conn) => {
+          if (peer !== candidate) return;
           conn.on('open', () => {
             connections[conn.peer] = conn;
             showToast('Um tripulante conectou à mesa!', 'info');
@@ -1139,24 +1170,22 @@
           });
 
           conn.on('close', () => {
+            if (connections[conn.peer] !== conn) return;
             delete connections[conn.peer];
-            delete gameState.players[conn.peer];
-            broadcastState();
-            renderPlayers();
-            renderGmPlayers();
-            updateGmTurnSelectOptions();
-            showToast('Tripulante desconectou.', 'warning');
+            removeCrewMember(conn.peer);
           });
         });
 
-        peer.on('error', (err) => {
-          console.warn('PeerJS fallback triggered due to error:', err);
-          activateLocalFallback();
+        candidate.on('error', (err) => {
+          if (peer !== candidate) return;
+          if (!peerAttemptTimer) return showToast('O serviço de conexão da mesa teve um problema.', 'warning');
+          failPeerAttempt(err.type === 'unavailable-id'
+            ? 'Esse código já está em uso. Escolha outro nome para a sala.'
+            : 'Não foi possível criar a mesa ao vivo. Tente novamente ou abra a demonstração.');
         });
 
       } catch (e) {
-        console.warn('PeerJS blocked by Sandbox. Using BroadcastChannel fallback.', e);
-        activateLocalFallback();
+        if (peerAttemptTimer === attempt) failPeerAttempt('O serviço de conexão está indisponível. A demonstração continua disponível.');
       }
     }
 
@@ -1185,7 +1214,6 @@
               if (payload?.type !== 'STATE_UPDATE' || !payload.state.players[myPlayerInfo.id]) return;
               clearTimeout(localJoinTimer);
               localJoinTimer = null;
-              document.getElementById('join-submit-btn').disabled = false;
               enterPlayerRoomUI();
               updatePeerStatus('Mesa local · mesmo navegador', 'bg-yellow-500');
             }
@@ -1198,11 +1226,18 @@
     }
 
     function setupGMInterface() {
+      showTable('mestre');
       renderScene();
+      renderDiceArea();
+      renderMediaProjections();
+      renderPlayers();
+      renderGmPlayers();
+      renderNpcs();
+      updateGmTurnSelectOptions();
       document.getElementById('scene-name').value = gameState.scene.name;
       document.getElementById('scene-goal').value = gameState.scene.goal;
-      document.getElementById('lobby-screen').classList.add('hidden');
       document.getElementById('gm-panel').classList.remove('hidden');
+      document.getElementById('gm-shortcut').classList.remove('hidden');
       document.getElementById('player-guide-panel').classList.add('hidden');
       
       document.getElementById('gm-invite-banner').classList.remove('hidden');
@@ -1215,7 +1250,8 @@
     }
 
     // JOIN ROOM AS PLAYER
-    function joinRoomAsPlayer() {
+    async function joinRoomAsPlayer() {
+      if (peerAttemptTimer || localJoinTimer) return;
       const targetRoom = document.getElementById('join-room-id').value.trim().toUpperCase();
       const pName = document.getElementById('player-name').value.trim();
 
@@ -1230,10 +1266,6 @@
 
       roomId = targetRoom;
       myPlayerInfo.name = pName;
-      if (!myPlayerInfo.avatar) {
-        myPlayerInfo.avatar = 'https://placehold.co/200x200/2c1c0d/f5e8c7?text=' + encodeURIComponent(pName.charAt(0));
-      }
-
       isGM = false;
       AudioFX.unlock();
       if (new URLSearchParams(location.search).get('local') === '1') {
@@ -1241,41 +1273,51 @@
         return;
       }
 
+      const attempt = waitForPeer('Procurando a mesa ' + roomId + '…');
       try {
-        peer = new Peer(PEER_CONFIG);
+        const Peer = await loadPeerJS();
+        if (peerAttemptTimer !== attempt) return;
+        const candidate = new Peer(PEER_CONFIG);
+        peer = candidate;
 
-        peer.on('open', (id) => {
+        candidate.on('open', (id) => {
+          if (peer !== candidate) return;
           myPlayerInfo.id = id;
           gmConnection = peer.connect(roomId);
 
           gmConnection.on('open', () => {
-            enterPlayerRoomUI();
             gmConnection.send({
               type: 'JOIN_REQUEST',
               player: myPlayerInfo
             });
-            showToast('Conectado à tripulação!', 'success');
           });
 
           gmConnection.on('data', (data) => {
+            if (peer !== candidate) return;
+            if (peerAttemptTimer) {
+              if (data?.type !== 'STATE_UPDATE' || !data.state?.players?.[myPlayerInfo.id]) return;
+              enterPlayerRoomUI();
+            }
             handlePlayerIncomingData(data);
           });
 
+          gmConnection.on('error', () => {
+            if (peer === candidate && peerAttemptTimer) failPeerAttempt('Não foi possível abrir a conexão com o mestre.');
+          });
           gmConnection.on('close', () => {
-            updatePeerStatus('Desconectado', 'bg-red-500');
-            document.getElementById('cinema-status').textContent = 'CONEXÃO ENCERRADA';
-            showToast('Conexão encerrada pelo Mestre.', 'error');
+            if (peer !== candidate) return;
+            if (peerAttemptTimer) return failPeerAttempt('A mesa encerrou a conexão antes de concluir o embarque.');
+            disconnectPlayerUI('Conexão encerrada pelo mestre.');
           });
         });
 
-        peer.on('error', (err) => {
-          console.warn('Conexão com a mesa indisponível:', err);
-          showToast('Não foi possível conectar à mesa. Confira o código com o mestre.', 'error');
+        candidate.on('error', () => {
+          if (peer !== candidate) return;
+          if (peerAttemptTimer) failPeerAttempt('Não foi possível conectar à mesa. Confira o código com o mestre.');
         });
 
       } catch (e) {
-        console.warn('Conexão com a mesa indisponível:', e);
-        showToast('O serviço de conexão está indisponível. Tente novamente ou use a prévia local.', 'error');
+        if (peerAttemptTimer === attempt) failPeerAttempt('O serviço de conexão está indisponível. Tente novamente ou use a demonstração.');
       }
     }
 
@@ -1283,15 +1325,13 @@
       myPlayerInfo.id = 'PLY_' + Math.random().toString(36).substr(2, 6);
       isLocalFallback = true;
       initBroadcastChannel();
-      const joinButton = document.getElementById('join-submit-btn');
-      joinButton.disabled = true;
+      setLobbyStatus('Procurando a mesa local…', true);
       localJoinTimer = setTimeout(() => {
         broadcastChannel?.close();
         broadcastChannel = null;
         localJoinTimer = null;
         isLocalFallback = false;
-        joinButton.disabled = false;
-        showToast('Mesa local não encontrada. Abra a mesa do mestre neste navegador.', 'error');
+        setLobbyStatus('Mesa local não encontrada. Abra a mesa do mestre neste navegador.');
       }, 3500);
 
       sendBroadcastMsg({
@@ -1302,7 +1342,7 @@
     }
 
     function enterPlayerRoomUI() {
-      document.getElementById('lobby-screen').classList.add('hidden');
+      showTable('tripulante');
       updateRoleBadge('Tripulante', 'bg-pirateRed-700 text-white font-bold');
       if (!isLocalFallback) {
         updatePeerStatus('Conectado: ' + roomId, 'bg-green-500');
@@ -1323,18 +1363,20 @@
 
     // DATA HANDLERS
     function handleGmIncomingData(peerId, data) {
-      if (!data) return;
+      if (!data || typeof peerId !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(peerId) ||
+          Object.hasOwn(Object.prototype, peerId) || ['GM', 'ALL', 'GM_ONLY'].includes(peerId)) return;
 
       if (data.type === 'JOIN_REQUEST') {
-        const id = peerId;
-        gameState.players[id] = {
-          ...data.player,
-          id: id,
-          hp: data.player.hp || 100,
-          maxHp: data.player.maxHp || 100,
-          bounty: data.player.bounty || 1000000,
-          status: data.player.status || []
-        };
+        const name = typeof data.player?.name === 'string' ? data.player.name.trim().slice(0, 48) : '';
+        if (!name) return;
+        if (!Object.hasOwn(gameState.players, peerId)) {
+          const avatar = data.player.avatar;
+          gameState.players[peerId] = {
+            id: peerId, name, hp: 100, maxHp: 100, bounty: 1000000, status: [],
+            avatar: typeof avatar === 'string' && avatar.length < 300000 && isPortrait(avatar) ? avatar : ''
+          };
+          receiveSessionEntry(createSessionEntry('crew', name + ' embarcou'));
+        }
         broadcastState();
         renderPlayers();
         renderGmPlayers();
@@ -1348,14 +1390,14 @@
           if (connections[peerId]) {
             connections[peerId].send({ type: 'ROLL_DENIED', message: gameState.scene.paused ? 'Rolagens pausadas pelo mestre.' : 'Não é sua vez de girar o dado!' });
           } else if (isLocalFallback) {
-            sendBroadcastMsg({ type: 'ROLL_DENIED', message: 'Não é sua vez de girar o dado!' });
+            sendBroadcastMsg({ type: 'ROLL_DENIED', target: peerId, message: gameState.scene.paused ? 'Rolagens pausadas pelo mestre.' : 'Não é sua vez de girar o dado!' });
           }
         }
       }
     }
 
     function handlePlayerIncomingData(data) {
-      if (!data) return;
+      if (!data || data.target && data.target !== myPlayerInfo.id) return;
 
       if (data.type === 'STATE_UPDATE') {
         gameState = data.state;
@@ -1363,18 +1405,31 @@
         renderMediaProjections();
         renderDiceArea();
         renderPlayers();
+        renderSessionLog();
       }
       else if (data.type === 'SCENE_UPDATE') {
         gameState.scene = data.scene;
         renderScene();
         renderDiceArea();
+        receiveSessionEntry(data.entry);
         if (data.cue) playSceneCue(data.cue, data.title);
       }
       else if (data.type === 'SCENE_CUE') {
+        receiveSessionEntry(data.entry);
         playSceneCue(data.cue, data.title);
+      }
+      else if (data.type === 'TURN_UPDATE') {
+        gameState.dicePermission = data.permission;
+        gameState.scene = data.scene;
+        renderScene();
+        renderDiceArea();
+        renderPlayers();
+        receiveSessionEntry(data.entry);
+        if (data.cue) playSceneCue('turn', data.cue);
       }
       else if (data.type === 'DICE_ROLLED') {
         gameState.lastRoll = data.lastRoll;
+        receiveSessionEntry(data.entry);
         renderDiceArea();
         AudioFX.playDice();
         triggerDiceAnimation();
@@ -1391,6 +1446,10 @@
       }
       else if (data.type === 'ROLL_DENIED') {
         showToast(data.message, 'warning');
+      }
+      else if (data.type === 'CREW_REMOVED') {
+        broadcastChannel?.close();
+        disconnectPlayerUI('Você foi retirado da mesa.');
       }
     }
 
@@ -1415,13 +1474,12 @@
           <div class="bg-ocean-950 border border-slate-700 rounded-xl p-3 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
               <div class="flex items-center gap-2">
-                <img src="${p.avatar}" class="w-8 h-8 rounded-full object-cover border border-gold-500/50">
+                ${portrait(p, 'gm-avatar')}
                 <div>
                   <h4 class="text-xs font-heading font-bold text-slate-200 leading-none">${escapeHtml(p.name)}</h4>
-                  <span class="text-[9px] text-slate-400 font-mono">ID: ${id.substr(0, 8)}</span>
                 </div>
               </div>
-              <button onclick="kickPlayer('${id}')" class="text-[10px] text-red-400 hover:text-red-300">
+              <button type="button" aria-label="Retirar ${escapeHtml(p.name)} da mesa" onclick="kickPlayer('${id}')" class="text-[10px] text-red-400 hover:text-red-300">
                 <i class="fa-solid fa-user-xmark"></i>
               </button>
             </div>
@@ -1534,104 +1592,88 @@
     }
 
     function kickPlayer(peerId) {
-      if (!isGM) return;
-      if (connections[peerId]) { connections[peerId].close(); delete connections[peerId]; }
-      delete gameState.players[peerId];
-      broadcastState(); renderPlayers(); renderGmPlayers(); updateGmTurnSelectOptions();
+      if (!isGM || !gameState.players[peerId]) return;
+      const connection = connections[peerId];
+      delete connections[peerId];
+      if (connection) connection.close();
+      if (isLocalFallback) sendBroadcastMsg({ type: 'CREW_REMOVED', target: peerId });
+      removeCrewMember(peerId);
     }
 
-    // CREW WANTED POSTER GRID (WITH NEGATIVE HP, MORTO OVERLAY & ROOM DOME AURA)
+    function removeCrewMember(peerId) {
+      const member = gameState.players[peerId];
+      if (!member) return;
+      delete gameState.players[peerId];
+      if (gameState.dicePermission === peerId) gameState.dicePermission = 'ALL';
+      receiveSessionEntry(createSessionEntry('crew', member.name + ' saiu da mesa'));
+      broadcastState();
+      renderPlayers();
+      renderDiceArea();
+      renderGmPlayers();
+      updateGmTurnSelectOptions();
+    }
+
+    function disconnectPlayerUI(message) {
+      updatePeerStatus('Desconectado', 'bg-red-500');
+      document.getElementById('cinema-status').textContent = 'CONEXÃO ENCERRADA';
+      document.getElementById('roll-central-btn').disabled = true;
+      showToast(message, 'warning');
+    }
+
+    const lastCrewHp = new Map();
+
+    function isPortrait(avatar) {
+      return /^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/.test(avatar);
+    }
+
+    function portrait(player, extraClass = '') {
+      if (isPortrait(player.avatar || '')) {
+        return `<img src="${player.avatar}" class="${extraClass}" alt="">`;
+      }
+      const initials = String(player.name || '?').trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
+      return `<span class="crew-avatar ${extraClass}" aria-hidden="true">${escapeHtml(initials)}</span>`;
+    }
+
     function renderPlayers() {
       const grid = document.getElementById('players-grid');
-      const countEl = document.getElementById('crew-count');
-      const playerList = Object.values(gameState.players);
-      
-      countEl.innerText = playerList.length;
+      const players = Object.values(gameState.players);
+      document.getElementById('crew-count').textContent = players.length;
+      document.getElementById('next-turn-btn').disabled = !players.some(isAvailableForTurn);
 
-      if (playerList.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full text-center py-10 text-slate-500 bg-ocean-950/40 rounded-xl border border-dashed border-slate-700">
-            <i class="fa-solid fa-skull text-4xl mb-2 text-slate-600"></i>
-            <p class="font-heading text-sm">Nenhum tripulante conectado.</p>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = playerList.map(p => {
-        // HP status calculations
-        const isDead = p.hp < 0 || p.status.includes('Morto');
-        const isKnockedOut = p.hp === 0 || p.status.includes('Nocauteado');
-
-        const safeMax = Math.max(1, p.maxHp);
-        const rawPct = Math.round((p.hp / safeMax) * 100);
-        const hpPct = Math.max(0, Math.min(100, rawPct));
-
-        let hpColor = 'bg-green-500';
-        if (isDead) hpColor = 'bg-red-950';
-        else if (isKnockedOut || hpPct < 30) hpColor = 'bg-red-600 animate-pulse';
-        else if (hpPct < 60) hpColor = 'bg-yellow-500';
-
-        const hasHaki = p.status.includes('Haki');
-        const hasRoom = p.status.includes('ROOM');
-
-        let cardEffectClass = '';
-        if (hasRoom) cardEffectClass = 'room-effect';
-        else if (hasHaki) cardEffectClass = 'haki-effect';
-
+      grid.innerHTML = players.map(p => {
+        const active = p.id === gameState.dicePermission;
+        const stats = Array.isArray(p.status) ? [...p.status] : [];
+        if (p.hp < 0 && !stats.includes('Morto')) stats.push('Morto');
+        if (p.hp === 0 && !stats.includes('Nocauteado')) stats.push('Nocauteado');
+        const max = Math.max(1, Number(p.maxHp) || 100);
+        const hp = Number(p.hp) || 0;
+        const before = lastCrewHp.get(p.id);
+        const change = before === undefined || before === hp ? '' : hp < before ? 'hurt' : 'heal';
         return `
-          <div class="parchment-bg text-parchment-900 rounded-xl wanted-card p-3 flex flex-col justify-between relative ${cardEffectClass}">
-            
-            <div class="text-center border-b border-parchment-800/30 pb-1 mb-2">
-              <h3 class="font-pirate text-xl text-parchment-900 tracking-widest leading-none uppercase">WANTED</h3>
-              <span class="text-[8px] font-heading font-bold text-parchment-800 uppercase tracking-tighter">DEAD OR ALIVE</span>
+          <article class="crew-sheet ${stats.includes('ROOM') ? 'room-effect' : stats.includes('Haki') ? 'haki-effect' : ''}" data-active="${active}" data-change="${change}">
+            <div class="crew-visual">
+              ${portrait(p)}
+              ${active ? '<span class="crew-turn">Vez agora</span>' : ''}
             </div>
-
-            <!-- Avatar Frame -->
-            <div class="w-full h-44 bg-parchment-800/10 rounded-lg border-2 border-parchment-800/40 overflow-hidden mb-2 relative shadow-inner">
-              <img src="${p.avatar}" class="w-full h-full object-cover ${isDead ? 'grayscale brightness-50' : isKnockedOut ? 'brightness-75' : ''}" alt="${escapeHtml(p.name)}">
-              
-              <!-- Knockout / Death Big Overlay -->
-              ${isDead ? `
-                <div class="absolute inset-0 flex flex-col items-center justify-center bg-black/75 text-pirateRed-600 font-pirate text-4xl font-bold tracking-wider animate-pulse">
-                  <i class="fa-solid fa-skull text-3xl mb-1"></i> MORTO
-                </div>
-              ` : isKnockedOut ? `
-                <div class="absolute inset-0 flex flex-col items-center justify-center bg-black/60 text-yellow-400 font-pirate text-3xl font-bold tracking-wider">
-                  <i class="fa-solid fa-bed text-2xl mb-1"></i> NOCAUTEADO
-                </div>
-              ` : ''}
-
-              <!-- Badges Overlay -->
-              <div class="absolute top-1 right-1 flex flex-col gap-1 items-end">
-                ${hasRoom ? '<span class="bg-opeCyan-600 text-white text-[8px] font-heading font-bold px-1.5 py-0.5 rounded shadow border border-cyan-300 animate-pulse">🔵 ROOM</span>' : ''}
-                ${hasHaki ? '<span class="bg-purple-900 text-purple-200 text-[8px] font-heading font-bold px-1.5 py-0.5 rounded shadow border border-purple-500">⚡ HAKI</span>' : ''}
-                ${p.status.includes('Envenenado') ? '<span class="bg-green-900 text-green-200 text-[8px] font-heading font-bold px-1.5 py-0.5 rounded shadow border border-green-500">🧪 VENENO</span>' : ''}
-              </div>
+            <div class="crew-card-copy">
+              <h3>${escapeHtml(p.name)}${p.id === myPlayerInfo.id ? ' <span class="crew-you">(você)</span>' : ''}</h3>
+              <small>฿ ${formatBounty(p.bounty)}</small>
+              <div class="crew-life"><span>Vida</span><span>${hp} / ${max} HP</span></div>
+              <progress aria-label="Vida de ${escapeHtml(p.name)}" max="${max}" value="${Math.max(0, Math.min(hp, max))}" data-low="${hp < max * .3}"></progress>
+              ${stats.length ? '<div class="crew-tags">' + stats.map(tag => '<span>' + escapeHtml(tag) + '</span>').join('') + '</div>' : ''}
             </div>
+          </article>`;
+      }).join('') || '<p class="crew-empty">Aguardando a tripulação embarcar.</p>';
+      lastCrewHp.clear();
+      players.forEach(p => lastCrewHp.set(p.id, Number(p.hp) || 0));
 
-            <!-- Name & Bounty Display -->
-            <div class="text-center mb-2">
-              <h4 class="font-pirate text-2xl text-parchment-900 leading-tight truncate" title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</h4>
-              <div class="text-xs font-pirate font-bold text-pirateRed-800 tracking-wider">
-                ฿ ${formatBounty(p.bounty)} -
-              </div>
-            </div>
-
-            <!-- HP Bar -->
-            <div class="space-y-1 bg-parchment-100 p-2 rounded-lg border border-parchment-800/20 shadow-inner">
-              <div class="flex justify-between items-center text-[10px] font-heading font-bold text-parchment-900">
-                <span>VIDA</span>
-                <span>${p.hp} / ${p.maxHp} HP</span>
-              </div>
-              <div class="w-full bg-parchment-800/20 h-3 rounded-full overflow-hidden p-0.5 border border-parchment-800/30">
-                <div class="${hpColor} h-full rounded-full transition-all duration-500" style="width: ${hpPct}%"></div>
-              </div>
-            </div>
-
-          </div>
-        `;
-      }).join('');
+      const self = gameState.players[myPlayerInfo.id];
+      if (self) {
+        const badge = gameState.dicePermission === self.id ? ' · Sua vez' : '';
+        document.getElementById('personal-sheet').innerHTML =
+          `<strong>${escapeHtml(self.name)}</strong><span class="personal-health">${Number(self.hp)} / ${Number(self.maxHp)} HP${badge}</span>
+          <span class="deck-muted">฿ ${formatBounty(self.bounty)}</span><button type="button" onclick="openNotebookModal()">Abrir diário privado</button>`;
+      }
     }
 
     // CENTRAL PUBLIC DICE ROLLER
@@ -1653,12 +1695,12 @@
     }
 
     function executeCentralRoll(rollerName) {
-      const min = gameState.diceConfig.min || 1;
-      const max = gameState.diceConfig.max || 20;
+      const { min, max } = gameState.diceConfig;
       const result = Math.floor(Math.random() * (max - min + 1)) + min;
 
       if (isGM) {
-        const payload = { type: 'DICE_ROLLED', lastRoll: { value: result, rollerName } };
+        const entry = createSessionEntry('roll', rollerName + ' tirou ' + result, 'Dado de ' + min + ' a ' + max);
+        const payload = { type: 'DICE_ROLLED', lastRoll: { value: result, rollerName }, entry };
         sendToCrew(payload);
         handlePlayerIncomingData(payload);
       }
@@ -1679,54 +1721,22 @@
     }
 
     function renderDiceArea() {
-      const rangeLabel = document.getElementById('dice-range-label');
-      const valEl = document.getElementById('dice-result-val');
-      const nameEl = document.getElementById('dice-roller-name');
+      const { diceConfig, dicePermission, lastRoll, scene } = gameState;
+      document.getElementById('dice-range-label').textContent = 'Intervalo de ' + diceConfig.min + ' a ' + diceConfig.max;
       const turnIndicator = document.getElementById('dice-turn-indicator');
-      const lockNotice = document.getElementById('roll-lock-notice');
-      const rollBtn = document.getElementById('roll-central-btn');
-
-      rangeLabel.innerText = `Intervalo: ${gameState.diceConfig.min} a ${gameState.diceConfig.max}`;
-      
-      if (gameState.lastRoll.value !== null) {
-        valEl.innerText = gameState.lastRoll.value;
-        nameEl.innerText = `Tirado por: ${gameState.lastRoll.rollerName}`;
-      }
-
-      if (gameState.scene?.paused) {
-        turnIndicator.innerText = 'Rolagens pausadas';
-        turnIndicator.className = 'text-xs font-heading font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-900';
-        rollBtn.disabled = true;
-        rollBtn.classList.add('opacity-50', 'cursor-not-allowed');
-        lockNotice.classList.add('hidden');
-      } else if (gameState.dicePermission === 'ALL') {
-        turnIndicator.innerText = 'Livre para Todos';
-        turnIndicator.className = "text-xs font-heading font-bold px-3 py-1 rounded-full bg-green-500/20 text-green-800 border border-green-800/30";
-        rollBtn.disabled = false; rollBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-        lockNotice.classList.add('hidden');
-      } else if (gameState.dicePermission === 'GM_ONLY') {
-        turnIndicator.innerText = 'Exclusivo do Mestre';
-        turnIndicator.className = "text-xs font-heading font-bold px-3 py-1 rounded-full bg-red-500/20 text-red-800 border border-red-800/30";
-        if (!isGM) {
-          rollBtn.disabled = true; rollBtn.classList.add('opacity-50', 'cursor-not-allowed');
-          lockNotice.classList.remove('hidden');
-        } else {
-          rollBtn.disabled = false; rollBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-          lockNotice.classList.add('hidden');
-        }
-      } else {
-        const targetPlayer = gameState.players[gameState.dicePermission];
-        turnIndicator.innerText = `Vez de: ${targetPlayer ? targetPlayer.name : 'Jogador'}`;
-        turnIndicator.className = "text-xs font-heading font-bold px-3 py-1 rounded-full bg-purple-500/20 text-purple-900 border border-purple-800/30";
-
-        const isMyTurn = isGM || (myPlayerInfo.id === gameState.dicePermission);
-        if (isMyTurn) {
-          rollBtn.disabled = false; rollBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-          lockNotice.classList.add('hidden');
-        } else {
-          rollBtn.disabled = true; rollBtn.classList.add('opacity-50', 'cursor-not-allowed');
-          lockNotice.classList.remove('hidden');
-        }
+      const paused = Boolean(scene?.paused);
+      const player = gameState.players[dicePermission];
+      const allowed = isGM || dicePermission === 'ALL' || myPlayerInfo.id === dicePermission;
+      turnIndicator.dataset.turn = paused ? 'paused' : 'open';
+      turnIndicator.textContent = paused ? 'Rolagens pausadas'
+        : dicePermission === 'ALL' ? 'Livre para todos'
+        : dicePermission === 'GM_ONLY' ? 'Exclusivo do mestre'
+        : player?.id === myPlayerInfo.id ? 'Sua vez' : 'Vez de ' + (player?.name || 'um tripulante');
+      document.getElementById('roll-central-btn').disabled = paused || !allowed;
+      document.getElementById('roll-lock-notice').classList.toggle('hidden', allowed || paused);
+      if (lastRoll.value !== null) {
+        document.getElementById('dice-result-val').textContent = lastRoll.value;
+        document.getElementById('dice-roller-name').textContent = 'Tirado por: ' + lastRoll.rollerName;
       }
     }
 
@@ -1738,29 +1748,56 @@
 
     function applyDiceConfig() {
       if (!isGM) return;
-      const min = parseInt(document.getElementById('gm-dice-min').value, 10) || 1;
-      const max = parseInt(document.getElementById('gm-dice-max').value, 10) || 20;
+      const minInput = document.getElementById('gm-dice-min');
+      const maxInput = document.getElementById('gm-dice-max');
+      const min = Number(minInput.value);
+      const max = Number(maxInput.value);
+      if (!minInput.value || !maxInput.value || !Number.isInteger(min) || !Number.isInteger(max) ||
+          min > max || min < -999 || max > 999) {
+        return showToast('Escolha um intervalo de inteiros entre −999 e 999, com o mínimo menor ou igual ao máximo.', 'warning');
+      }
       gameState.diceConfig = { min, max };
-      broadcastState(); renderDiceArea();
-      showToast(`Dado Central ajustado: 1 a ${max}`, 'info');
+      broadcastState();
+      renderDiceArea();
+      showToast('Dado ajustado de ' + min + ' a ' + max + '.', 'info');
     }
 
-    function changeDicePermission(val) {
+    function isAvailableForTurn(player) {
+      return player.hp > 0 && !player.status.includes('Morto') && !player.status.includes('Nocauteado');
+    }
+
+    function advanceTurn() {
       if (!isGM) return;
-      gameState.dicePermission = val;
-      broadcastState(); renderDiceArea();
-      showToast('Permissão de giro atualizada!', 'info');
+      const queue = Object.values(gameState.players).filter(isAvailableForTurn);
+      const index = queue.findIndex(player => player.id === gameState.dicePermission);
+      if (!queue.length) return;
+      const next = (index + 1) % queue.length;
+      if (index >= 0 && next === 0) gameState.scene.round++;
+      changeDicePermission(queue[next].id, index >= 0 && next === 0);
+    }
+
+    function changeDicePermission(permission, newRound = false) {
+      if (!isGM || permission === gameState.dicePermission && !newRound) return;
+      const player = gameState.players[permission];
+      if (!player && !['ALL', 'GM_ONLY'].includes(permission)) return;
+      const cue = player?.name;
+      const title = player ? 'Vez de ' + player.name :
+        (permission === 'ALL' ? 'Dados liberados para todos' : 'Dados exclusivos do mestre');
+      const entry = createSessionEntry('turn', title, 'Rodada ' + gameState.scene.round);
+      const payload = { type: 'TURN_UPDATE', permission, scene: gameState.scene, cue, entry };
+      sendToCrew(payload);
+      handlePlayerIncomingData(payload);
+      updateGmTurnSelectOptions();
     }
 
     function updateGmTurnSelectOptions() {
       const select = document.getElementById('gm-grant-turn-select');
-      const cur = select.value;
-      let html = `<option value="ALL">Liberado para Todos</option><option value="GM_ONLY">Apenas Mestre Pode Girar</option>`;
-      Object.values(gameState.players).forEach(p => {
-        html += `<option value="${p.id}">Dar giro para: ${escapeHtml(p.name)}</option>`;
-      });
-      select.innerHTML = html;
-      select.value = cur;
+      select.replaceChildren(
+        new Option('Liberado para todos', 'ALL'),
+        new Option('Apenas o mestre', 'GM_ONLY'),
+        ...Object.values(gameState.players).map(player => new Option('Vez de ' + player.name, player.id))
+      );
+      select.value = gameState.dicePermission;
     }
 
     // SECRET GM DICE
@@ -1779,13 +1816,18 @@
     }
 
     // MEDIA PROJECTION SLOTS (1. MAIN, 2. MAP, 3. SHIP)
+    const mediaRevision = { main: 0, map: 0, ship: 0 };
+
     function handleMediaUpload(event, type) {
       const file = event.target.files[0];
       if (!file || !isGM) return;
 
       const maxW = type === 'main' ? 900 : type === 'map' ? 700 : 400;
+      const revision = ++mediaRevision[type];
+      event.target.value = '';
 
       compressImage(file, maxW, 0.75, (base64) => {
+        if (revision !== mediaRevision[type]) return;
         if (type === 'main') {
           const caption = document.getElementById('gm-main-caption').value.trim();
           gameState.media.main = { img: base64, caption: caption };
@@ -1802,6 +1844,7 @@
 
     function clearMedia(type) {
       if (!isGM) return;
+      mediaRevision[type]++;
       if (type === 'main') gameState.media.main = { img: null, caption: '' };
       if (type === 'map') gameState.media.map = { img: null };
       if (type === 'ship') gameState.media.ship = { img: null, name: 'Going Merry' };
@@ -1870,11 +1913,11 @@
         return;
       }
       document.getElementById('map-zoom-img').src = gameState.media.map.img;
-      document.getElementById('map-zoom-modal').classList.remove('hidden');
+      document.getElementById('map-zoom-modal').showModal();
     }
 
     function closeMapZoomModal() {
-      document.getElementById('map-zoom-modal').classList.add('hidden');
+      document.getElementById('map-zoom-modal').close();
     }
 
     // GM DRAMATIC EVENTS BROADCASTING
@@ -1889,24 +1932,19 @@
     // PERSONAL PLAYER NOTEBOOK (Saved in localStorage)
     function openNotebookModal() {
       loadPersonalNotebook();
-      document.getElementById('notebook-modal').classList.remove('hidden');
+      document.getElementById('notebook-modal').showModal();
     }
 
     function closeNotebookModal() {
-      document.getElementById('notebook-modal').classList.add('hidden');
+      document.getElementById('notebook-modal').close();
     }
 
     function switchNotebookTab(tab) {
       ['items', 'npcs', 'notes'].forEach(t => {
         const inputBox = document.getElementById(`nbtab-${t}`);
         const btn = document.getElementById(`nbtab-btn-${t}`);
-        if (t === tab) {
-          inputBox.classList.remove('hidden');
-          btn.className = "flex-1 py-2 rounded bg-pirateRed-700 text-white shadow";
-        } else {
-          inputBox.classList.add('hidden');
-          btn.className = "flex-1 py-2 rounded text-parchment-800 hover:bg-parchment-800/10";
-        }
+        inputBox.classList.toggle('hidden', t !== tab);
+        btn.setAttribute('aria-pressed', String(t === tab));
       });
     }
 
@@ -1920,14 +1958,13 @@
     }
 
     function loadPersonalNotebook() {
-      const saved = localStorage.getItem('grandline_player_notebook');
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed.items) document.getElementById('nb-input-items').value = parsed.items;
-          if (parsed.npcs) document.getElementById('nb-input-npcs').value = parsed.npcs;
-          if (parsed.notes) document.getElementById('nb-input-notes').value = parsed.notes;
-        } catch (e) {}
+      try {
+        const parsed = JSON.parse(localStorage.getItem('grandline_player_notebook') || '{}');
+        if (parsed.items) document.getElementById('nb-input-items').value = parsed.items;
+        if (parsed.npcs) document.getElementById('nb-input-npcs').value = parsed.npcs;
+        if (parsed.notes) document.getElementById('nb-input-notes').value = parsed.notes;
+      } catch (error) {
+        console.warn('Diário indisponível:', error);
       }
     }
 
@@ -1989,16 +2026,11 @@
     }
 
     function switchGmTab(tab) {
-      ['players', 'media', 'events', 'dice', 'npc', 'script'].forEach(t => {
+      ['scene', 'players', 'media', 'events', 'dice', 'npc', 'script'].forEach(t => {
         const panel = document.getElementById(`gmtab-${t}`);
         const btn = document.getElementById(`gmtab-btn-${t}`);
-        if (t === tab) {
-          panel.classList.remove('hidden');
-          btn.className = "flex-1 py-1.5 px-2 rounded text-gold-400 bg-ocean-800 shadow";
-        } else {
-          panel.classList.add('hidden');
-          btn.className = "flex-1 py-1.5 px-2 rounded text-slate-400 hover:text-slate-200";
-        }
+        panel.classList.toggle('hidden', t !== tab);
+        btn.setAttribute('aria-pressed', String(t === tab));
       });
     }
 
@@ -2016,32 +2048,46 @@
       `;
     }
 
-    function copyRoomCodeOnly() {
+    async function copyRoomCodeOnly() {
       if (!roomId) return;
-      copyToClipboard(roomId);
-      showToast(`Código da Sala (${roomId}) copiado!`, 'success');
+      if (await copyToClipboard(roomId)) showToast('Código ' + roomId + ' copiado.', 'success');
+      else showToast('Código da sala: ' + roomId, 'info');
     }
 
-    function copyInviteLink() {
+    async function copyInviteLink() {
       if (!roomId) {
         showToast('Crie ou entre em uma sala primeiro!', 'warning');
         return;
       }
       const url = new URL(location.href);
       url.search = '';
+      url.hash = '';
       url.searchParams.set('sala', roomId);
       if (isLocalFallback) url.searchParams.set('local', '1');
-      copyToClipboard(url.href);
-      showToast('Link da Sala copiado!', 'success');
+      if (await copyToClipboard(url.href)) showToast('Convite copiado.', 'success');
+      else showToast('O navegador não conseguiu copiar o convite. Use o código da sala.', 'warning');
     }
 
-    function copyToClipboard(text) {
+    async function copyToClipboard(text) {
+      if (navigator.clipboard) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch {}
+      }
       const input = document.createElement('input');
       input.value = text;
+      const focus = document.activeElement;
       document.body.appendChild(input);
       input.select();
-      document.execCommand('copy');
-      document.body.removeChild(input);
+      try {
+        return document.execCommand('copy');
+      } catch {
+        return false;
+      } finally {
+        input.remove();
+        focus?.focus();
+      }
     }
 
     function toggleMute() {
@@ -2049,16 +2095,18 @@
       if (!AudioFX.muted) AudioFX.unlock();
       const btn = document.getElementById('sound-toggle-btn');
       btn.innerHTML = AudioFX.muted ? '<i class="fa-solid fa-volume-xmark text-red-400"></i>' : '<i class="fa-solid fa-volume-high"></i>';
+      btn.setAttribute('aria-pressed', String(AudioFX.muted));
+      btn.setAttribute('aria-label', AudioFX.muted ? 'Ativar sons' : 'Silenciar sons');
       showToast(AudioFX.muted ? 'Sons desativados' : 'Sons ativados', 'info');
     }
 
     function formatBounty(val) {
-      return (val || 0).toLocaleString('pt-BR');
+      return (Number(val) || 0).toLocaleString('pt-BR');
     }
 
     function escapeHtml(str) {
       if (!str) return '';
-      return str.replace(/[&<>"']/g, function(m) {
+      return String(str).replace(/[&<>"']/g, function(m) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
       });
     }
@@ -2073,7 +2121,7 @@
       if (type === 'warning') bg = 'bg-yellow-900 border-yellow-500 text-yellow-100';
 
       toast.className = `${bg} border px-4 py-2.5 rounded-xl shadow-2xl text-xs font-heading font-bold flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0 pointer-events-auto`;
-      toast.innerHTML = `<span>${message}</span>`;
+      toast.textContent = message;
 
       container.appendChild(toast);
       setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
