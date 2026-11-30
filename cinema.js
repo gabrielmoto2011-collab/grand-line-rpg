@@ -9,12 +9,12 @@ const Cinema = (() => {
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
   const climates = ['Mar aberto', 'Tempestade', 'Neblina', 'Noite', 'Porto'];
   const cues = {
-    chapter:  { tag: 'Nova cena', title: 'A aventura continua' },
-    weather:  { tag: 'Clima da mesa', title: 'Mudança no horizonte' },
-    round:    { tag: 'Ordem da mesa', title: 'Nova rodada' },
-    turn:     { tag: 'Próximo turno', title: 'Vez de um tripulante' },
-    pause:    { tag: 'Dados', title: 'Rolagens pausadas' },
-    resume:   { tag: 'Dados', title: 'Rolagens liberadas' },
+    chapter:  { tag: 'Nova cena', title: 'A aventura continua', sound: 'playWind' },
+    weather:  { tag: 'Clima da mesa', title: 'Mudança no horizonte', sound: 'playThunder' },
+    round:    { tag: 'Ordem da mesa', title: 'Nova rodada', sound: 'playBell' },
+    turn:     { tag: 'Próximo turno', title: 'Vez de um tripulante', sound: 'playClick' },
+    pause:    { tag: 'Dados', title: 'Rolagens pausadas', sound: 'playImpact' },
+    resume:   { tag: 'Dados', title: 'Rolagens liberadas', sound: 'playBell' },
     thunder:  { tag: 'O céu se fecha', title: 'Trovão', sound: 'playThunder' },
     surge:    { tag: 'Segurem-se!', title: 'Onda gigante', sound: 'playThunder' },
     battle:   { tag: 'Prepare a tripulação', title: 'Confronto!', sound: 'playBattleRoar' },
@@ -23,7 +23,7 @@ const Cinema = (() => {
     horn:     { tag: 'Chamado do mestre', title: 'Trombeta de batalha', sound: 'playBattleRoar' },
     victory:  { tag: 'Celebração', title: 'Vitória!', sound: 'playFanfare' },
     end:      { tag: 'Fim da sessão', title: 'Continua na próxima aventura', sound: 'playFanfare' },
-    critical: { tag: 'Rolagem máxima', title: 'Acerto crítico!' }
+    critical: { tag: 'Rolagem máxima', title: 'Acerto crítico!', sound: 'playImpact' }
   };
 
   const random = (min, max) => min + Math.random() * (max - min);
