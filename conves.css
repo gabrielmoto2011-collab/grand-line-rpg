@@ -115,6 +115,14 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .table-session { display: flex; justify-content: space-between; flex-wrap: wrap; min-height: 44px; gap: 8px; margin-block: 13px 7px; }
 .session-identity, .session-invite { min-width: 0; flex-wrap: wrap; gap: 7px; }
 #role-badge { background: #23473d; color: #c2f5e7; border: 1px solid #427666; }
+#role-badge[data-role="observador"] { background: #164e63; color: #bae6fd; border-color: #38bdf8; }
+.role-picker { display: grid; gap: .55rem; margin: .8rem 0; padding: .8rem; border: 1px solid rgba(56,189,248,.28); border-radius: .8rem; background: rgba(8,24,40,.55); }
+.role-picker legend { color: #facc15; font: 700 .72rem Cinzel,serif; text-transform: uppercase; letter-spacing: .08em; }
+.role-picker label { display: grid; grid-template-columns: auto 1fr; column-gap: .45rem; align-items: center; color: #e2e8f0; font-size: .8rem; }
+.role-picker label small { grid-column: 2; color: #94a3b8; font-size: .68rem; }
+.observer-panel { border-color: rgba(56,189,248,.28); }
+.observer-list { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+.observer-chip { display: inline-flex; align-items: center; gap: .4rem; padding: .4rem .65rem; border: 1px solid rgba(56,189,248,.35); border-radius: 999px; color: #bae6fd; background: rgba(8,47,73,.65); font-size: .75rem; }
 body[data-table-role="mestre"] #role-badge { background: #483622; color: #ffe3ac; border-color: #786041; }
 #peer-status { display: inline-flex; align-items: center; gap: 7px; color: var(--deck-soft); font-size: .76rem; overflow-wrap: anywhere; }
 .session-invite button { display: inline-flex; align-items: center; gap: 7px; color: #d8e7e6; border: 1px solid var(--deck-line); padding: 7px 11px; border-radius: 8px; background: var(--deck-surface); font-size: .75rem; }

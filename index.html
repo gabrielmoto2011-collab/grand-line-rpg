@@ -211,6 +211,11 @@
             <input id="join-room-id" type="text" required maxlength="48" autocomplete="off" spellcheck="false" placeholder="OP-7392">
             <label for="player-name">Nome do personagem</label>
             <input id="player-name" type="text" required maxlength="48" autocomplete="off" placeholder="Ex. Íris do Farol">
+            <fieldset class="role-picker">
+              <legend>Como você quer entrar?</legend>
+              <label><input type="radio" name="join-role" value="player" checked onchange="toggleJoinRole()"> <strong>Player</strong><small>Ocupa uma vaga e recebe uma ficha.</small></label>
+              <label><input type="radio" name="join-role" value="observer" onchange="toggleJoinRole()"> <strong>Observador</strong><small>Acompanha sem ocupar vaga ou turno.</small></label>
+            </fieldset>
             <div class="avatar-picker">
               <div class="lobby-avatar">
                 <img id="avatar-preview" class="hidden" alt="Prévia do retrato">
@@ -403,6 +408,11 @@
           </div>
 
         </div>
+      </section>
+      <section id="observer-panel" class="deck-panel observer-panel">
+        <div class="deck-panel-heading"><div class="flex items-center gap-2"><i class="fa-solid fa-eye text-sky-300"></i><h2>Observadores</h2></div><span id="observer-count" class="crew-count">0</span></div>
+        <p class="deck-muted">Acompanhando a aventura sem ocupar vaga de player.</p>
+        <div id="observers-list" class="observer-list"><span class="deck-muted">Nenhum observador conectado.</span></div>
       </section>
 
       <!-- PLAYERS / CREW WANTED POSTER GRID -->
@@ -803,7 +813,8 @@
       dicePermission: 'ALL',
       lastRoll: { value: null, rollerName: 'Ninguém' },
       log: [],
-      players: {}
+      players: {},
+      observers: {}
     };
 
     let npcs = [];
@@ -1022,6 +1033,12 @@
       }
     }
 
+    function toggleJoinRole() {
+      const observer = document.querySelector('input[name="join-role"]:checked')?.value === 'observer';
+      document.getElementById('player-name').placeholder = observer ? 'Ex. Ana — observadora' : 'Ex. Íris do Farol';
+      document.getElementById('join-submit-btn').innerHTML = observer ? 'Observar sessão <i class="fa-solid fa-eye" aria-hidden="true"></i>' : 'Embarcar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>';
+    }
+
     function waitForPeer(message) {
       clearTimeout(peerAttemptTimer);
       setLobbyStatus(message, true);
@@ -1173,6 +1190,7 @@
             if (connections[conn.peer] !== conn) return;
             delete connections[conn.peer];
             removeCrewMember(conn.peer);
+            removeObserver(conn.peer);
           });
         });
 
@@ -1211,7 +1229,7 @@
             handleGmIncomingData(senderId, payload);
           } else if (senderId === 'GM') {
             if (localJoinTimer) {
-              if (payload?.type !== 'STATE_UPDATE' || !payload.state.players[myPlayerInfo.id]) return;
+              if (payload?.type !== 'STATE_UPDATE' || (myPlayerInfo.joinRole === 'observer' ? !payload.state.observers?.[myPlayerInfo.id] : !payload.state.players?.[myPlayerInfo.id])) return;
               clearTimeout(localJoinTimer);
               localJoinTimer = null;
               enterPlayerRoomUI();
@@ -1232,6 +1250,7 @@
       renderMediaProjections();
       renderPlayers();
       renderGmPlayers();
+      renderObservers();
       renderNpcs();
       updateGmTurnSelectOptions();
       document.getElementById('scene-name').value = gameState.scene.name;
@@ -1254,6 +1273,7 @@
       if (peerAttemptTimer || localJoinTimer) return;
       const targetRoom = document.getElementById('join-room-id').value.trim().toUpperCase();
       const pName = document.getElementById('player-name').value.trim();
+      const joinRole = document.querySelector('input[name="join-role"]:checked')?.value || 'player';
 
       if (!targetRoom) {
         showToast('Digite o código da sala!', 'warning');
@@ -1266,6 +1286,7 @@
 
       roomId = targetRoom;
       myPlayerInfo.name = pName;
+      myPlayerInfo.joinRole = joinRole;
       isGM = false;
       AudioFX.unlock();
       if (new URLSearchParams(location.search).get('local') === '1') {
@@ -1295,7 +1316,7 @@
           gmConnection.on('data', (data) => {
             if (peer !== candidate) return;
             if (peerAttemptTimer) {
-              if (data?.type !== 'STATE_UPDATE' || !data.state?.players?.[myPlayerInfo.id]) return;
+              if (data?.type !== 'STATE_UPDATE' || (joinRole === 'player' ? !data.state?.players?.[myPlayerInfo.id] : !data.state?.observers?.[myPlayerInfo.id])) return;
               enterPlayerRoomUI();
             }
             handlePlayerIncomingData(data);
@@ -1342,8 +1363,10 @@
     }
 
     function enterPlayerRoomUI() {
-      showTable('tripulante');
-      updateRoleBadge('Tripulante', 'bg-pirateRed-700 text-white font-bold');
+      const observer = myPlayerInfo.joinRole === 'observer';
+      showTable(observer ? 'observador' : 'tripulante');
+      updateRoleBadge(observer ? 'Observador' : 'Tripulante', observer ? 'bg-sky-700 text-white font-bold' : 'bg-pirateRed-700 text-white font-bold');
+      document.getElementById('player-guide-panel').classList.toggle('hidden', observer);
       if (!isLocalFallback) {
         updatePeerStatus('Conectado: ' + roomId, 'bg-green-500');
       }
@@ -1369,7 +1392,13 @@
       if (data.type === 'JOIN_REQUEST') {
         const name = typeof data.player?.name === 'string' ? data.player.name.trim().slice(0, 48) : '';
         if (!name) return;
-        if (!Object.hasOwn(gameState.players, peerId)) {
+        const observer = data.player?.joinRole === 'observer';
+        if (observer) {
+          if (!Object.hasOwn(gameState.observers, peerId)) {
+            gameState.observers[peerId] = { id: peerId, name };
+            receiveSessionEntry(createSessionEntry('observer', name + ' está observando'));
+          }
+        } else if (!Object.hasOwn(gameState.players, peerId)) {
           const avatar = data.player.avatar;
           gameState.players[peerId] = {
             id: peerId, name, hp: 100, maxHp: 100, bounty: 1000000, status: [],
@@ -1380,6 +1409,7 @@
         broadcastState();
         renderPlayers();
         renderGmPlayers();
+        renderObservers();
         updateGmTurnSelectOptions();
       }
       else if (data.type === 'REQUEST_ROLL') {
@@ -1613,6 +1643,13 @@
       updateGmTurnSelectOptions();
     }
 
+    function removeObserver(peerId) {
+      if (!gameState.observers?.[peerId]) return;
+      delete gameState.observers[peerId];
+      broadcastState();
+      renderObservers();
+    }
+
     function disconnectPlayerUI(message) {
       updatePeerStatus('Desconectado', 'bg-red-500');
       document.getElementById('cinema-status').textContent = 'CONEXÃO ENCERRADA';
@@ -1674,6 +1711,17 @@
           `<strong>${escapeHtml(self.name)}</strong><span class="personal-health">${Number(self.hp)} / ${Number(self.maxHp)} HP${badge}</span>
           <span class="deck-muted">฿ ${formatBounty(self.bounty)}</span><button type="button" onclick="openNotebookModal()">Abrir diário privado</button>`;
       }
+    }
+
+    function renderObservers() {
+      const observers = Object.values(gameState.observers || {});
+      const count = document.getElementById('observer-count');
+      const list = document.getElementById('observers-list');
+      if (!count || !list) return;
+      count.textContent = observers.length;
+      list.innerHTML = observers.length
+        ? observers.map(observer => `<span class="observer-chip"><i class="fa-solid fa-eye"></i>${escapeHtml(observer.name)}</span>`).join('')
+        : '<span class="deck-muted">Nenhum observador conectado.</span>';
     }
 
     // CENTRAL PUBLIC DICE ROLLER
