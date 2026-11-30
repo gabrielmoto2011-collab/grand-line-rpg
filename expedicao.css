@@ -13,13 +13,122 @@
 .rose { display: grid; place-items: center; margin: 0 auto 12px; width: 50px; height: 50px;
   border: 1px solid #9a743b; outline: 1px dashed #9a743b; outline-offset: 3px; border-radius: 50%; }
 .rose span { color: #84602b; font-size: 40px; line-height: 1; animation: needle 7s ease-in-out infinite alternate; }
-#voyage { margin: 18px auto 0; width: min(96%, 90rem); border-left: 4px solid var(--brass);
-  background: linear-gradient(105deg,#14484b,#0d2438); padding: 16px clamp(16px,4vw,60px); border-radius: 0 14px 14px 0; }
-#voyage[data-weather="Tempestade"] { background: linear-gradient(105deg,#4d395c,#182738); }
-#voyage[data-weather="Porto"] { background: linear-gradient(105deg,#64472e,#173942); }
-#voyage small { color: var(--brass); text-transform: uppercase; letter-spacing: .14em; font-weight: 700; }
-#voyage h2 { font: 700 clamp(22px,3vw,36px) Cinzel,serif; color: #fff4d9; }
-#voyage p { color: #dfedec; overflow-wrap: anywhere; }
+.demo-button { display: block; width: 100%; color: #263d43; font-weight: 700; font-size: .8rem; padding: .65rem; border: 1px solid #876b43; border-radius: .65rem; }
+body[data-voyage-weather="Tempestade"] {
+  background: linear-gradient(#05131bc2, #020710 75vh), url("mar-em-tempestade.png") 50% 20% / cover fixed;
+}
+#voyage {
+  isolation: isolate; position: relative; overflow: hidden;
+  margin: 20px auto 0; width: min(calc(100% - 24px), 78rem); min-height: clamp(265px, 34vw, 405px);
+  display: flex; flex-direction: column; justify-content: space-between;
+  border: 1px solid #a8d0dd4d; border-radius: 18px; background: #091b2b; box-shadow: 0 18px 80px #0009;
+}
+#voyage[hidden], #voyage [hidden], #cinema-cue[hidden] { display: none; }
+#voyage:fullscreen { margin: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
+#voyage :is(canvas, #cinema-sky, #cinema-fog, .cinema-shade) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#cinema-sky {
+  background:
+    radial-gradient(ellipse at 76% 56%, #8ad9d0aa, transparent 22%),
+    linear-gradient(#0f2b4d 6%, #235c79 43%, #7ebcb7 56%, #135064 57%, #061c29 100%);
+  transform: scale(1.06);
+}
+#voyage[data-weather="Tempestade"] #cinema-sky {
+  background: #0e2d43 url("mar-em-tempestade.png") center 46% / cover no-repeat;
+  animation: storm-camera 12s ease-in-out infinite alternate;
+}
+#voyage[data-weather="Porto"] #cinema-sky {
+  background:
+    radial-gradient(circle at 76% 51%, #f8c177 0 5%, #ecb36f43 6%, transparent 24%),
+    linear-gradient(#362e53, #a85f58 36%, #f6b986 57%, #344b61 57%, #102d3f);
+}
+#voyage[data-weather="Noite"] #cinema-sky {
+  background:
+    radial-gradient(circle at 73% 32%, #eef2ff 0 3%, #9196fa38 3.5%, transparent 17%),
+    linear-gradient(#101431, #171f45 44%, #465b85 56%, #172a50 57%, #071321);
+}
+#voyage[data-weather="Neblina"] #cinema-sky { background: linear-gradient(#1d3443, #708d93 54%, #3b5d69 55%, #183746); }
+#cinema-fog { opacity: 0; transition: opacity .8s ease; }
+#voyage[data-weather="Neblina"] #cinema-fog {
+  opacity: .9;
+  background: radial-gradient(ellipse at 26% 49%, #c5e3e3a6, transparent 43%),
+    radial-gradient(ellipse at 72% 66%, #ccf4ec70, transparent 58%);
+  animation: fog-bank 10s ease-in-out infinite alternate;
+}
+#voyage[data-weather="Neblina"][data-intensity="1"] #cinema-fog { opacity: .5; }
+#voyage[data-weather="Neblina"][data-intensity="3"] #cinema-fog { opacity: 1; }
+.cinema-shade { background: linear-gradient(0deg, #030912e8 0%, transparent 74%), linear-gradient(180deg,#030912af 0%,transparent 35%); }
+.cinema-top, .voyage-copy { position: relative; padding: clamp(14px, 2.6vw, 34px); }
+.cinema-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; z-index: 2; }
+.cinema-live {
+  display: inline-flex; align-items: center; gap: .45rem; color: #d6f8fc;
+  border: 1px solid #a2dbde55; padding: .42rem .58rem; border-radius: 99px;
+  background: #091c29e0; font-size: .64rem; font-weight: 700; letter-spacing: .1em; white-space: nowrap;
+}
+.cinema-live i { width: 7px; height: 7px; background: #6ef0cc; box-shadow: 0 0 9px #6ef0cc; border-radius: 50%; }
+.cinema-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; }
+.cinema-tools button {
+  color: #f3fcff; border: 1px solid #b7d2de5c; padding: .35rem .55rem; border-radius: 7px; background: #071824e8;
+  font-size: .75rem; line-height: 1.2; min-height: 32px;
+}
+.cinema-tools button[aria-pressed="true"] { background: #bfe7e7; color: #082131; }
+.voyage-copy { pointer-events: none; }
+.voyage-copy small { color: #f3d89e; text-transform: uppercase; letter-spacing: .13em; font-size: .68rem; font-weight: 700; }
+#voyage h2 {
+  font: 700 clamp(1.9rem, 5.1vw, 4.7rem) / 1.03 Cinzel, serif;
+  color: #fff3d6; text-wrap: balance; overflow-wrap: anywhere; text-shadow: 0 3px 22px #02060e;
+}
+#voyage p { color: #dfedec; max-width: 56ch; overflow-wrap: anywhere; margin-top: .35rem; }
+#voyage p:empty { display: none; }
+#voyage:fullscreen .voyage-copy { padding: clamp(22px, 5vw, 90px); }
+.cinema-cue {
+  --effect: #98d8ff; position: absolute; inset: 0; display: grid; place-items: center;
+  background: radial-gradient(ellipse, #061420ec 14%, #091a298c 47%, #04091230 78%);
+  pointer-events: none; text-align: center; padding: 48px 18px 32px;
+}
+.cinema-cue-copy { position: relative; max-width: 84%; animation: cinema-title 3.9s both; }
+#cinema-float {
+  position: fixed; z-index: 40; inset: auto 14px max(14px, env(safe-area-inset-bottom)) auto;
+  width: min(23rem, calc(100% - 28px)); pointer-events: none;
+}
+#cinema-float .cinema-cue {
+  position: relative; overflow: hidden; min-height: 100px; padding: 13px 10px;
+  border: 1px solid var(--effect); border-radius: 13px;
+  background-color: #04131f; box-shadow: 0 14px 44px #000a;
+}
+#cinema-float .cinema-cue strong { font-size: clamp(1.1rem, 3vw, 1.55rem); }
+#cinema-float .cinema-cue-rings { width: 77px; }
+.cinema-cue-copy span { color: var(--effect); font-size: .69rem; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+.cinema-cue-copy strong {
+  display: block; color: #fff; font: 700 clamp(1.55rem, 5vw, 4.8rem) / 1.07 Cinzel, serif;
+  text-shadow: 0 2px 22px #000; overflow-wrap: anywhere; text-wrap: balance;
+}
+.cinema-cue-rings {
+  position: absolute; width: clamp(110px, 24vw, 370px); aspect-ratio: 1; border-radius: 50%;
+  border: 1px solid var(--effect); outline: 1px solid var(--effect); outline-offset: 15px;
+  opacity: 0; animation: cinema-ring 1.9s ease-out both;
+}
+.cinema-cue[data-kind="battle"], .cinema-cue[data-kind="slash"] { --effect: #ffc49f; background: radial-gradient(ellipse, #321522f5, #641b2385, #11091470); }
+.cinema-cue[data-kind="battle"]::after, .cinema-cue[data-kind="slash"]::after {
+  content: ""; position: absolute; width: 112%; height: 2px; background: #ffc49f;
+  box-shadow: 0 0 30px #f39165; transform: rotate(-14deg); animation: cinema-slash .8s ease-out both;
+}
+.cinema-cue:is([data-kind="critical"], [data-kind="victory"], [data-kind="end"], [data-kind="alert"]) {
+  --effect: #f4d38f; background: radial-gradient(ellipse, #281807ef, #4c321683 49%, #14112047 85%);
+}
+.cinema-cue[data-kind="thunder"], .cinema-cue[data-kind="surge"] {
+  background: radial-gradient(ellipse at center, #031320e6 0%, #03132098 33%, transparent 70%);
+}
+.cinema-quiet :is(#cinema-sky, #cinema-fog, .cinema-cue-copy) { animation: none !important; }
+.cinema-quiet .cinema-cue-rings, .cinema-quiet .cinema-cue::after { display: none; }
+@keyframes storm-camera { from { transform: scale(1.05) translate3d(-.9%, .7%, 0); } to { transform: scale(1.13) translate3d(.9%, -.9%, 0); } }
+@keyframes fog-bank { from { transform: translateX(-9%) scale(1.25); } to { transform: translateX(9%) scale(1.45); } }
+@keyframes cinema-title {
+  0% { opacity: 0; transform: translateY(15px) scale(.94); }
+  13%, 87% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes cinema-ring { from { transform: scale(.24); opacity: .8; } to { transform: scale(2.2); opacity: 0; } }
+@keyframes cinema-slash { 0% { opacity: 0; clip-path: inset(0 100% 0 0); } 42% { opacity: .8; clip-path: inset(0); } 100% { opacity: 0; } }
 .helm { background: var(--ink); border: 1px solid #56827d; border-radius: 12px; padding: 14px; }
 .helm summary { cursor: pointer; color: var(--brass); font: 700 19px Cinzel,serif; }
 .helm form,.helm label { display: grid; gap: 5px; }
@@ -29,6 +138,13 @@
 .helm button.primary { background: var(--brass); color: var(--ink); font-weight: 700; }
 .helm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .helm-actions button { flex: 1; font-size: 13px; }
+.helm-effects { border-top: 1px solid #6d999b63; padding: 6px 0 12px; margin: 10px 0; }
+.helm-effects legend { padding-right: 8px; color: var(--brass); font-size: .73rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.helm-weather { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.helm-weather button { min-height: 36px; padding: .38rem; font-size: .78rem; }
+.helm-weather button[aria-pressed="true"] { background: #b6e5df; color: #113437; font-weight: 700; }
+.helm-effects label { margin-top: 8px; grid-template-columns: 1fr auto; align-items: center; }
+:is(.helm, .cinema-tools, #create-form) button:focus-visible { outline: 2px solid #8dd9eb; outline-offset: 3px; }
 button { transition: filter .18s, transform .18s; }
 button:hover { filter: brightness(1.1); }
 button:active { transform: translateY(1px); }

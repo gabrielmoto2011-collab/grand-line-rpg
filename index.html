@@ -124,17 +124,6 @@
       border: 4px solid #38bdf8 !important;
     }
 
-    /* Dramatic Shake for Battle Event */
-    @keyframes battle-shake {
-      0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      10% { transform: translate(-8px, -8px) rotate(-1deg); }
-      20% { transform: translate(8px, 6px) rotate(1deg); }
-      30% { transform: translate(-6px, 4px) rotate(0deg); }
-      40% { transform: translate(6px, -4px) rotate(1deg); }
-      50% { transform: translate(-4px, 6px) rotate(-1deg); }
-      60% { transform: translate(4px, -2px) rotate(0deg); }
-    }
-    .animate-battle-shake { animation: battle-shake 0.6s ease-in-out infinite; }
   </style>
   <link rel="stylesheet" href="expedicao.css">
 </head>
@@ -142,6 +131,7 @@
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="cinema-float"></div>
 
   <!-- Audio Synthesizer Engine (Web Audio API) -->
   <script>
@@ -153,6 +143,34 @@
           const AudioContext = window.AudioContext || window.webkitAudioContext;
           if (AudioContext) this.ctx = new AudioContext();
         }
+      },
+      unlock() {
+        try {
+          this.init();
+          if (this.ctx?.state === 'suspended') this.ctx.resume().catch(() => {});
+        } catch (error) {
+          console.warn('Áudio indisponível:', error);
+        }
+      },
+      playThunder() {
+        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        const audio = this.ctx;
+        const buffer = audio.createBuffer(1, Math.floor(1.6 * audio.sampleRate), audio.sampleRate);
+        const samples = buffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+        const noise = audio.createBufferSource();
+        const filter = audio.createBiquadFilter();
+        const gain = audio.createGain();
+        const now = audio.currentTime;
+        noise.buffer = buffer;
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(340, now);
+        filter.frequency.exponentialRampToValueAtTime(60, now + 1.5);
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(.95, now + .12);
+        gain.gain.exponentialRampToValueAtTime(.001, now + 1.6);
+        noise.connect(filter); filter.connect(gain); gain.connect(audio.destination);
+        noise.start();
       },
       playDice() {
         if (this.muted) return;
@@ -306,6 +324,7 @@
         <button id="create-submit-btn" onclick="createRoomAsGM()" type="button" class="w-full mt-2 bg-gradient-to-r from-gold-600 to-gold-700 hover:from-gold-500 hover:to-gold-600 text-ocean-950 font-pirate text-2xl py-3.5 rounded-xl shadow-lg border-2 border-parchment-800/40 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
           <i class="fa-solid fa-crown"></i> CRIAR MESA DE JOGO (MESTRE)
         </button>
+        <button type="button" class="demo-button" onclick="createRoomAsGM(true)">Experimentar a tempestade em modo local</button>
       </div>
 
     </div>
@@ -381,8 +400,25 @@
   </div>
 
   <!-- MAIN LAYOUT CONTAINER -->
-  <section id="voyage" hidden aria-live="polite">
-    <small id="voyage-meta"></small><h2 id="voyage-title"></h2><p id="voyage-goal"></p>
+  <section id="voyage" hidden data-weather="Mar aberto" aria-labelledby="voyage-title">
+    <div id="cinema-sky" aria-hidden="true"></div>
+    <div id="cinema-fog" aria-hidden="true"></div>
+    <canvas id="cinema-canvas" aria-hidden="true"></canvas>
+    <div class="cinema-shade" aria-hidden="true"></div>
+    <div class="cinema-top">
+      <span class="cinema-live"><i></i> <span id="cinema-status">CENA AO VIVO</span></span>
+      <div class="cinema-tools">
+        <button type="button" id="cinema-motion" aria-pressed="false">Reduzir efeitos</button>
+        <button type="button" id="cinema-expand" hidden>Tela cheia</button>
+      </div>
+    </div>
+    <div class="voyage-copy" aria-live="polite">
+      <small id="voyage-meta"></small><h2 id="voyage-title"></h2><p id="voyage-goal"></p>
+    </div>
+    <div id="cinema-cue" class="cinema-cue" hidden aria-live="polite">
+      <div class="cinema-cue-rings" aria-hidden="true"></div>
+      <div class="cinema-cue-copy"><span id="cinema-cue-tag"></span><strong id="cinema-cue-title"></strong></div>
+    </div>
   </section>
   <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
 
@@ -536,9 +572,33 @@
           <form onsubmit="publishScene(event)">
             <label>Cena atual<input id="scene-name" maxlength="80" required placeholder="Porto de Loguetown"></label>
             <label>Objetivo da tripulação<input id="scene-goal" maxlength="160" placeholder="Encontrar o navegador antes da maré subir"></label>
-            <label>Ambiente<select id="scene-weather"><option>Mar aberto</option><option>Tempestade</option><option>Porto</option></select></label>
             <button class="primary">Publicar cena</button>
           </form>
+          <fieldset class="helm-effects">
+            <legend>Clima ao vivo</legend>
+            <div class="helm-weather" id="scene-weather">
+              <button type="button" data-weather="Mar aberto" onclick="setSceneWeather(this.dataset.weather)">Mar aberto</button>
+              <button type="button" data-weather="Tempestade" onclick="setSceneWeather(this.dataset.weather)">Tempestade</button>
+              <button type="button" data-weather="Neblina" onclick="setSceneWeather(this.dataset.weather)">Neblina</button>
+              <button type="button" data-weather="Noite" onclick="setSceneWeather(this.dataset.weather)">Noite</button>
+              <button type="button" data-weather="Porto" onclick="setSceneWeather(this.dataset.weather)">Porto</button>
+            </div>
+            <label>Intensidade
+              <select id="scene-intensity" onchange="setSceneIntensity(Number(this.value))">
+                <option value="1">Leve</option><option value="2" selected>Normal</option><option value="3">Forte</option>
+              </select>
+            </label>
+          </fieldset>
+          <fieldset class="helm-effects">
+            <legend>Cenas de impacto</legend>
+            <div class="helm-weather">
+              <button type="button" onclick="sendSceneCue('thunder')">Trovão</button>
+              <button type="button" onclick="sendSceneCue('surge')">Onda gigante</button>
+              <button type="button" onclick="triggerBattleConfrontationEvent()">Confronto</button>
+              <button type="button" onclick="sendGmPing()">Alerta</button>
+              <button type="button" onclick="triggerSessionEndEvent()">Fim da sessão</button>
+            </div>
+          </fieldset>
           <div class="helm-actions"><button onclick="changeScene('round')">Avançar rodada</button><button id="pause-scene" onclick="changeScene('pause')">Pausar rolagens</button></div>
         </details>
         <div class="flex items-center justify-between border-b border-gold-500/30 pb-3">
@@ -649,16 +709,16 @@
           <div class="border-t border-slate-800 pt-3 space-y-2">
             <span class="text-[10px] font-heading font-bold text-slate-400 block uppercase">Efeitos Sonoros Rápidos</span>
             <div class="grid grid-cols-2 gap-2">
-              <button onclick="AudioFX.playBell(); sendGmPing();" class="bg-ocean-950 hover:bg-ocean-800 text-gold-400 border border-gold-600/40 py-2 px-2 rounded text-xs font-heading font-bold">
+              <button onclick="sendGmPing()" class="bg-ocean-950 hover:bg-ocean-800 text-gold-400 border border-gold-600/40 py-2 px-2 rounded text-xs font-heading font-bold">
                 🔔 Sino de Alerta
               </button>
-              <button onclick="AudioFX.playSword()" class="bg-ocean-950 hover:bg-ocean-800 text-red-400 border border-red-600/40 py-2 px-2 rounded text-xs font-heading font-bold">
+              <button onclick="sendSceneCue('slash')" class="bg-ocean-950 hover:bg-ocean-800 text-red-400 border border-red-600/40 py-2 px-2 rounded text-xs font-heading font-bold">
                 ⚔️ Golpe de Espada
               </button>
-              <button onclick="AudioFX.playBattleRoar()" class="bg-ocean-950 hover:bg-ocean-800 text-purple-400 border border-purple-600/40 py-2 px-2 rounded text-xs font-heading font-bold">
+              <button onclick="sendSceneCue('horn')" class="bg-ocean-950 hover:bg-ocean-800 text-purple-400 border border-purple-600/40 py-2 px-2 rounded text-xs font-heading font-bold">
                 🎺 Horn de Batalha
               </button>
-              <button onclick="AudioFX.playFanfare()" class="bg-ocean-950 hover:bg-ocean-800 text-green-400 border border-green-600/40 py-2 px-2 rounded text-xs font-heading font-bold">
+              <button onclick="sendSceneCue('victory')" class="bg-ocean-950 hover:bg-ocean-800 text-green-400 border border-green-600/40 py-2 px-2 rounded text-xs font-heading font-bold">
                 🎺 Vitória / Fanfarra
               </button>
             </div>
@@ -843,47 +903,7 @@
     </div>
   </div>
 
-  <!-- DRAMATIC GM EVENT OVERLAY 1: CONFRONTO INICIADO! -->
-  <div id="event-confrontation-overlay" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4 hidden">
-    <div class="animate-battle-shake text-center space-y-4 max-w-xl">
-      <div class="text-red-600 text-8xl drop-shadow-[0_0_35px_rgba(220,38,38,0.9)] animate-bounce">
-        <i class="fa-solid fa-skull-crossbones"></i>
-      </div>
-      <h1 class="font-pirate text-6xl sm:text-7xl text-gold-400 tracking-wider drop-shadow-lg uppercase">CONFRONTO INICIADO!</h1>
-      <p class="font-heading text-lg text-red-500 font-bold uppercase tracking-widest bg-red-950/80 px-4 py-1.5 rounded-full border border-red-700 inline-block shadow-lg">
-        Preparem-se para a Batalha!
-      </p>
-    </div>
-    <button onclick="closeConfrontationEvent()" class="mt-8 bg-gold-600 hover:bg-gold-500 text-ocean-950 font-heading font-bold px-6 py-2.5 rounded-xl shadow-2xl border border-parchment-800 transition">
-      Fechar Alerta de Batalha
-    </button>
-  </div>
-
-  <!-- DRAMATIC GM EVENT OVERLAY 2: FIM DA SESSÃO / TO BE CONTINUED -->
-  <div id="event-session-end-overlay" class="fixed inset-0 z-50 bg-ocean-950/95 backdrop-blur-lg flex flex-col items-center justify-center p-4 hidden">
-    <div class="max-w-2xl w-full text-center space-y-6">
-      <div class="font-pirate text-7xl sm:text-8xl text-gold-400 drop-shadow-[0_10px_20px_rgba(234,179,8,0.4)]">
-        GRAND LINE VTT
-      </div>
-      
-      <!-- Classic One Piece Style Arrow Box -->
-      <div class="bg-gradient-to-r from-pirateRed-800 via-pirateRed-700 to-pirateRed-800 text-white parchment-bg border-4 border-parchment-800 p-6 rounded-2xl shadow-2xl relative inline-block">
-        <h2 class="font-pirate text-4xl sm:text-5xl text-pirateRed-900 tracking-widest uppercase">
-          TO BE CONTINUED...
-        </h2>
-        <p class="font-heading text-sm text-parchment-900 font-bold uppercase tracking-widest mt-1">
-          Fim da Sessão — Continua na Próxima Aventura!
-        </p>
-      </div>
-
-      <div>
-        <button onclick="closeSessionEndEvent()" class="bg-gold-600 hover:bg-gold-500 text-ocean-950 font-heading font-bold px-8 py-3 rounded-xl shadow-2xl border-2 border-parchment-800 transition text-sm">
-          Retornar à Mesa
-        </button>
-      </div>
-    </div>
-  </div>
-
+  <script src="cinema.js"></script>
   <!-- JAVASCRIPT ENGINE -->
   <script>
     // HYBRID NETWORK ENGINE (PeerJS WebRTC + BroadcastChannel Sandbox Fallback)
@@ -904,6 +924,7 @@
     
     let broadcastChannel = null;
     let isLocalFallback = false;
+    let localJoinTimer = null;
 
     let myPlayerInfo = {
       id: null,
@@ -916,7 +937,7 @@
     };
 
     let gameState = {
-      scene: { name: 'Início da viagem', goal: '', weather: 'Mar aberto', round: 1, paused: false },
+      scene: { name: 'Início da viagem', goal: '', weather: 'Mar aberto', intensity: 2, round: 1, paused: false },
       media: {
         main: { img: null, caption: '' },
         map: { img: null },
@@ -935,12 +956,22 @@
       const banner = document.getElementById('voyage');
       banner.hidden = !scene;
       if (!scene) return;
-      banner.dataset.weather = scene.weather;
-      document.getElementById('voyage-title').textContent = scene.name;
-      document.getElementById('voyage-goal').textContent = scene.goal;
-      document.getElementById('voyage-meta').textContent =
-        scene.weather + '  ·  Rodada ' + scene.round + (scene.paused ? '  ·  Rolagens pausadas' : '');
+      Cinema.setWeather(scene.weather, scene.intensity);
+      const labels = {
+        'voyage-title': scene.name,
+        'voyage-goal': scene.goal,
+        'voyage-meta': scene.weather + '  ·  Rodada ' + scene.round + (scene.paused ? '  ·  Rolagens pausadas' : '')
+      };
+      for (const [id, value] of Object.entries(labels)) {
+        const element = document.getElementById(id);
+        if (element.textContent !== value) element.textContent = value;
+      }
       document.getElementById('pause-scene').textContent = scene.paused ? 'Retomar rolagens' : 'Pausar rolagens';
+      document.getElementById('cinema-status').textContent = isLocalFallback ? 'CENA LOCAL' : 'CENA AO VIVO';
+      document.getElementById('scene-intensity').value = scene.intensity || 2;
+      for (const button of document.querySelectorAll('#scene-weather button')) {
+        button.setAttribute('aria-pressed', String(button.dataset.weather === scene.weather));
+      }
     }
 
     function publishScene(event) {
@@ -951,19 +982,47 @@
       Object.assign(gameState.scene, {
         name,
         goal: document.getElementById('scene-goal').value.trim(),
-        weather: document.getElementById('scene-weather').value,
         round: 1
       });
-      renderScene();
-      broadcastState();
+      syncScene('chapter', name);
     }
 
     function changeScene(action) {
       if (!isGM) return;
       if (action === 'round') gameState.scene.round++;
       if (action === 'pause') gameState.scene.paused = !gameState.scene.paused;
-      renderScene();
-      broadcastState();
+      if (action === 'round') syncScene('round', 'Rodada ' + gameState.scene.round);
+      if (action === 'pause') syncScene(gameState.scene.paused ? 'pause' : 'resume');
+    }
+
+    function setSceneWeather(weather) {
+      if (!isGM || gameState.scene.weather === weather) return;
+      gameState.scene.weather = weather;
+      syncScene(weather === 'Tempestade' ? 'thunder' : 'weather', weather);
+    }
+
+    function setSceneIntensity(intensity) {
+      if (!isGM || ![1, 2, 3].includes(intensity)) return;
+      gameState.scene.intensity = intensity;
+      syncScene();
+    }
+
+    function syncScene(cue, title) {
+      const payload = { type: 'SCENE_UPDATE', scene: gameState.scene, cue, title };
+      sendToCrew(payload);
+      handlePlayerIncomingData(payload);
+    }
+
+    function sendSceneCue(cue) {
+      if (!isGM) return;
+      const payload = { type: 'SCENE_CUE', cue };
+      sendToCrew(payload);
+      handlePlayerIncomingData(payload);
+    }
+
+    function playSceneCue(cue, title) {
+      const sound = Cinema.play(cue, title);
+      if (sound) AudioFX[sound]();
     }
 
     // INITIALIZATION & URL PARSING
@@ -1047,12 +1106,18 @@
     }
 
     // CREATE ROOM AS GM
-    function createRoomAsGM() {
+    function createRoomAsGM(demo = false) {
+      AudioFX.unlock();
       const inputCode = document.getElementById('create-room-name').value.trim().toUpperCase();
       const cleanRandom = 'OP-' + Math.floor(1000 + Math.random() * 9000);
       roomId = inputCode ? (inputCode.startsWith('OP-') || inputCode.startsWith('GRAND-') ? inputCode : 'OP-' + inputCode) : cleanRandom;
 
       isGM = true;
+      if (demo) {
+        gameState.scene = { ...gameState.scene, name: 'Mar revolto', weather: 'Tempestade', goal: 'Atravesse a tormenta com a tripulação.' };
+        activateLocalFallback();
+        return;
+      }
 
       try {
         peer = new Peer(roomId, PEER_CONFIG);
@@ -1102,8 +1167,8 @@
 
       if (isGM) {
         setupGMInterface();
-        updatePeerStatus('Modo Prévia/Local (Online)', 'bg-yellow-500');
-        showToast('Sala criada em Modo Local!', 'info');
+        updatePeerStatus('Mesa local · mesmo navegador', 'bg-yellow-500');
+        showToast('Mesa local aberta. O convite funciona em outra aba deste navegador.', 'info');
       }
     }
 
@@ -1115,7 +1180,15 @@
           const { senderId, payload } = event.data || {};
           if (isGM) {
             handleGmIncomingData(senderId, payload);
-          } else {
+          } else if (senderId === 'GM') {
+            if (localJoinTimer) {
+              if (payload?.type !== 'STATE_UPDATE' || !payload.state.players[myPlayerInfo.id]) return;
+              clearTimeout(localJoinTimer);
+              localJoinTimer = null;
+              document.getElementById('join-submit-btn').disabled = false;
+              enterPlayerRoomUI();
+              updatePeerStatus('Mesa local · mesmo navegador', 'bg-yellow-500');
+            }
             handlePlayerIncomingData(payload);
           }
         };
@@ -1126,6 +1199,8 @@
 
     function setupGMInterface() {
       renderScene();
+      document.getElementById('scene-name').value = gameState.scene.name;
+      document.getElementById('scene-goal').value = gameState.scene.goal;
       document.getElementById('lobby-screen').classList.add('hidden');
       document.getElementById('gm-panel').classList.remove('hidden');
       document.getElementById('player-guide-panel').classList.add('hidden');
@@ -1160,6 +1235,11 @@
       }
 
       isGM = false;
+      AudioFX.unlock();
+      if (new URLSearchParams(location.search).get('local') === '1') {
+        joinPlayerFallback();
+        return;
+      }
 
       try {
         peer = new Peer(PEER_CONFIG);
@@ -1183,18 +1263,19 @@
 
           gmConnection.on('close', () => {
             updatePeerStatus('Desconectado', 'bg-red-500');
+            document.getElementById('cinema-status').textContent = 'CONEXÃO ENCERRADA';
             showToast('Conexão encerrada pelo Mestre.', 'error');
           });
         });
 
         peer.on('error', (err) => {
-          console.warn('PeerJS Join Error. Falling back to local channel.', err);
-          joinPlayerFallback();
+          console.warn('Conexão com a mesa indisponível:', err);
+          showToast('Não foi possível conectar à mesa. Confira o código com o mestre.', 'error');
         });
 
       } catch (e) {
-        console.warn('PeerJS Join blocked by Sandbox. Falling back to local channel.', e);
-        joinPlayerFallback();
+        console.warn('Conexão com a mesa indisponível:', e);
+        showToast('O serviço de conexão está indisponível. Tente novamente ou use a prévia local.', 'error');
       }
     }
 
@@ -1202,15 +1283,22 @@
       myPlayerInfo.id = 'PLY_' + Math.random().toString(36).substr(2, 6);
       isLocalFallback = true;
       initBroadcastChannel();
-      enterPlayerRoomUI();
+      const joinButton = document.getElementById('join-submit-btn');
+      joinButton.disabled = true;
+      localJoinTimer = setTimeout(() => {
+        broadcastChannel?.close();
+        broadcastChannel = null;
+        localJoinTimer = null;
+        isLocalFallback = false;
+        joinButton.disabled = false;
+        showToast('Mesa local não encontrada. Abra a mesa do mestre neste navegador.', 'error');
+      }, 3500);
 
       sendBroadcastMsg({
         type: 'JOIN_REQUEST',
         player: myPlayerInfo
       });
 
-      updatePeerStatus('Conectado (Modo Prévia)', 'bg-yellow-500');
-      showToast('Entrou na mesa em Modo Local!', 'info');
     }
 
     function enterPlayerRoomUI() {
@@ -1226,6 +1314,11 @@
       if (isLocalFallback && broadcastChannel) {
         broadcastChannel.postMessage({ senderId: myPlayerInfo.id || 'GM', payload: payload });
       }
+    }
+
+    function sendToCrew(payload) {
+      Object.values(connections).forEach(connection => connection.open && connection.send(payload));
+      if (isLocalFallback) sendBroadcastMsg(payload);
     }
 
     // DATA HANDLERS
@@ -1253,7 +1346,7 @@
           executeCentralRoll(gameState.players[peerId]?.name || 'Tripulante');
         } else {
           if (connections[peerId]) {
-            connections[peerId].send({ type: 'ROLL_DENIED', message: 'Não é sua vez de girar o dado!' });
+            connections[peerId].send({ type: 'ROLL_DENIED', message: gameState.scene.paused ? 'Rolagens pausadas pelo mestre.' : 'Não é sua vez de girar o dado!' });
           } else if (isLocalFallback) {
             sendBroadcastMsg({ type: 'ROLL_DENIED', message: 'Não é sua vez de girar o dado!' });
           }
@@ -1271,24 +1364,30 @@
         renderDiceArea();
         renderPlayers();
       }
+      else if (data.type === 'SCENE_UPDATE') {
+        gameState.scene = data.scene;
+        renderScene();
+        renderDiceArea();
+        if (data.cue) playSceneCue(data.cue, data.title);
+      }
+      else if (data.type === 'SCENE_CUE') {
+        playSceneCue(data.cue, data.title);
+      }
       else if (data.type === 'DICE_ROLLED') {
         gameState.lastRoll = data.lastRoll;
         renderDiceArea();
         AudioFX.playDice();
         triggerDiceAnimation();
+        showCriticalRoll();
       }
       else if (data.type === 'PING_ALERT') {
-        AudioFX.playBell();
-        showToast('🔔 O MESTRE CHAMA A ATENÇÃO DA TRIPULAÇÃO!', 'warning');
+        playSceneCue('alert');
       }
       else if (data.type === 'EVENT_CONFRONTATION') {
-        AudioFX.playBattleRoar();
-        AudioFX.playSword();
-        document.getElementById('event-confrontation-overlay').classList.remove('hidden');
+        playSceneCue('battle');
       }
       else if (data.type === 'EVENT_SESSION_END') {
-        AudioFX.playFanfare();
-        document.getElementById('event-session-end-overlay').classList.remove('hidden');
+        playSceneCue('end');
       }
       else if (data.type === 'ROLL_DENIED') {
         showToast(data.message, 'warning');
@@ -1297,10 +1396,7 @@
 
     function broadcastState() {
       if (!isGM) return;
-      const payload = { type: 'STATE_UPDATE', state: gameState };
-      
-      Object.values(connections).forEach(conn => conn.open && conn.send(payload));
-      if (isLocalFallback) sendBroadcastMsg(payload);
+      sendToCrew({ type: 'STATE_UPDATE', state: gameState });
     }
 
     // RENDER GM PLAYER CONTROLS (HP, NEGATIVE HP, BOUNTY INPUT, LAW ROOM TOGGLE)
@@ -1561,16 +1657,17 @@
       const max = gameState.diceConfig.max || 20;
       const result = Math.floor(Math.random() * (max - min + 1)) + min;
 
-      gameState.lastRoll = { value: result, rollerName: rollerName };
-
       if (isGM) {
-        const payload = { type: 'DICE_ROLLED', lastRoll: gameState.lastRoll };
-        Object.values(connections).forEach(c => c.open && c.send(payload));
-        if (isLocalFallback) sendBroadcastMsg(payload);
+        const payload = { type: 'DICE_ROLLED', lastRoll: { value: result, rollerName } };
+        sendToCrew(payload);
+        handlePlayerIncomingData(payload);
+      }
+    }
 
-        renderDiceArea();
-        AudioFX.playDice();
-        triggerDiceAnimation();
+    function showCriticalRoll() {
+      const { min, max } = gameState.diceConfig;
+      if (max - min > 1 && gameState.lastRoll.value === max) {
+        playSceneCue('critical', gameState.lastRoll.rollerName + ' tirou ' + max + '!');
       }
     }
 
@@ -1596,7 +1693,13 @@
         nameEl.innerText = `Tirado por: ${gameState.lastRoll.rollerName}`;
       }
 
-      if (gameState.dicePermission === 'ALL') {
+      if (gameState.scene?.paused) {
+        turnIndicator.innerText = 'Rolagens pausadas';
+        turnIndicator.className = 'text-xs font-heading font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-900';
+        rollBtn.disabled = true;
+        rollBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        lockNotice.classList.add('hidden');
+      } else if (gameState.dicePermission === 'ALL') {
         turnIndicator.innerText = 'Livre para Todos';
         turnIndicator.className = "text-xs font-heading font-bold px-3 py-1 rounded-full bg-green-500/20 text-green-800 border border-green-800/30";
         rollBtn.disabled = false; rollBtn.classList.remove('opacity-50', 'cursor-not-allowed');
@@ -1776,32 +1879,11 @@
 
     // GM DRAMATIC EVENTS BROADCASTING
     function triggerBattleConfrontationEvent() {
-      if (!isGM) return;
-      const payload = { type: 'EVENT_CONFRONTATION' };
-      Object.values(connections).forEach(c => c.open && c.send(payload));
-      if (isLocalFallback) sendBroadcastMsg(payload);
-
-      AudioFX.playBattleRoar();
-      AudioFX.playSword();
-      document.getElementById('event-confrontation-overlay').classList.remove('hidden');
-    }
-
-    function closeConfrontationEvent() {
-      document.getElementById('event-confrontation-overlay').classList.add('hidden');
+      sendSceneCue('battle');
     }
 
     function triggerSessionEndEvent() {
-      if (!isGM) return;
-      const payload = { type: 'EVENT_SESSION_END' };
-      Object.values(connections).forEach(c => c.open && c.send(payload));
-      if (isLocalFallback) sendBroadcastMsg(payload);
-
-      AudioFX.playFanfare();
-      document.getElementById('event-session-end-overlay').classList.remove('hidden');
-    }
-
-    function closeSessionEndEvent() {
-      document.getElementById('event-session-end-overlay').classList.add('hidden');
+      sendSceneCue('end');
     }
 
     // PERSONAL PLAYER NOTEBOOK (Saved in localStorage)
@@ -1903,11 +1985,7 @@
     }
 
     function sendGmPing() {
-      if (!isGM) return;
-      const payload = { type: 'PING_ALERT' };
-      Object.values(connections).forEach(c => c.open && c.send(payload));
-      if (isLocalFallback) sendBroadcastMsg(payload);
-      showToast('Alerta enviado!', 'info');
+      sendSceneCue('alert');
     }
 
     function switchGmTab(tab) {
@@ -1949,8 +2027,11 @@
         showToast('Crie ou entre em uma sala primeiro!', 'warning');
         return;
       }
-      const fullUrl = window.location.origin + window.location.pathname + '?sala=' + encodeURIComponent(roomId);
-      copyToClipboard(fullUrl);
+      const url = new URL(location.href);
+      url.search = '';
+      url.searchParams.set('sala', roomId);
+      if (isLocalFallback) url.searchParams.set('local', '1');
+      copyToClipboard(url.href);
       showToast('Link da Sala copiado!', 'success');
     }
 
@@ -1965,6 +2046,7 @@
 
     function toggleMute() {
       AudioFX.muted = !AudioFX.muted;
+      if (!AudioFX.muted) AudioFX.unlock();
       const btn = document.getElementById('sound-toggle-btn');
       btn.innerHTML = AudioFX.muted ? '<i class="fa-solid fa-volume-xmark text-red-400"></i>' : '<i class="fa-solid fa-volume-high"></i>';
       showToast(AudioFX.muted ? 'Sons desativados' : 'Sons ativados', 'info');
