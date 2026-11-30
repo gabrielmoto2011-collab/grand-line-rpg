@@ -136,6 +136,7 @@
     }
     .animate-battle-shake { animation: battle-shake 0.6s ease-in-out infinite; }
   </style>
+  <link rel="stylesheet" href="expedicao.css">
 </head>
 <body class="bg-ocean-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-gold-500 selection:text-ocean-950 relative overflow-x-hidden">
 
@@ -233,7 +234,8 @@
     <div class="max-w-xl w-full parchment-bg text-parchment-900 rounded-2xl wood-border p-6 sm:p-8 shadow-2xl relative">
       
       <div class="text-center mb-6 border-b-2 border-parchment-800/20 pb-4">
-        <h1 class="font-pirate text-5xl sm:text-6xl text-pirateRed-700 drop-shadow-md tracking-wider">GRAND LINE VTT</h1>
+        <div aria-hidden="true" class="rose"><span>✥</span></div>
+        <h1 class="font-pirate text-5xl sm:text-6xl text-pirateRed-700 drop-shadow-md tracking-wider">Grand Line</h1>
         <p class="font-heading text-xs sm:text-sm text-parchment-800 font-bold uppercase tracking-widest mt-1">Mesa Virtual de RPG • One Piece</p>
       </div>
 
@@ -379,6 +381,9 @@
   </div>
 
   <!-- MAIN LAYOUT CONTAINER -->
+  <section id="voyage" hidden aria-live="polite">
+    <small id="voyage-meta"></small><h2 id="voyage-title"></h2><p id="voyage-goal"></p>
+  </section>
   <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
 
     <!-- LEFT / MAIN SECTION: Visual Stage, Dice Roller, Crew Grid (Cols 1-8) -->
@@ -526,6 +531,16 @@
 
       <!-- GM CONTROL PANEL (Visible ONLY to GM Host) -->
       <div id="gm-panel" class="bg-ocean-900 border-2 border-gold-500 rounded-2xl p-4 shadow-2xl space-y-4 hidden">
+        <details class="helm" open>
+          <summary>Ponte de comando</summary>
+          <form onsubmit="publishScene(event)">
+            <label>Cena atual<input id="scene-name" maxlength="80" required placeholder="Porto de Loguetown"></label>
+            <label>Objetivo da tripulação<input id="scene-goal" maxlength="160" placeholder="Encontrar o navegador antes da maré subir"></label>
+            <label>Ambiente<select id="scene-weather"><option>Mar aberto</option><option>Tempestade</option><option>Porto</option></select></label>
+            <button class="primary">Publicar cena</button>
+          </form>
+          <div class="helm-actions"><button onclick="changeScene('round')">Avançar rodada</button><button id="pause-scene" onclick="changeScene('pause')">Pausar rolagens</button></div>
+        </details>
         <div class="flex items-center justify-between border-b border-gold-500/30 pb-3">
           <div class="flex items-center gap-2 text-gold-400">
             <i class="fa-solid fa-crown text-xl"></i>
@@ -901,6 +916,7 @@
     };
 
     let gameState = {
+      scene: { name: 'Início da viagem', goal: '', weather: 'Mar aberto', round: 1, paused: false },
       media: {
         main: { img: null, caption: '' },
         map: { img: null },
@@ -913,6 +929,42 @@
     };
 
     let npcs = [];
+
+    function renderScene() {
+      const scene = gameState.scene;
+      const banner = document.getElementById('voyage');
+      banner.hidden = !scene;
+      if (!scene) return;
+      banner.dataset.weather = scene.weather;
+      document.getElementById('voyage-title').textContent = scene.name;
+      document.getElementById('voyage-goal').textContent = scene.goal;
+      document.getElementById('voyage-meta').textContent =
+        scene.weather + '  ·  Rodada ' + scene.round + (scene.paused ? '  ·  Rolagens pausadas' : '');
+      document.getElementById('pause-scene').textContent = scene.paused ? 'Retomar rolagens' : 'Pausar rolagens';
+    }
+
+    function publishScene(event) {
+      event.preventDefault();
+      if (!isGM) return;
+      const name = document.getElementById('scene-name').value.trim();
+      if (!name) return showToast('Dê um nome à cena.', 'warning');
+      Object.assign(gameState.scene, {
+        name,
+        goal: document.getElementById('scene-goal').value.trim(),
+        weather: document.getElementById('scene-weather').value,
+        round: 1
+      });
+      renderScene();
+      broadcastState();
+    }
+
+    function changeScene(action) {
+      if (!isGM) return;
+      if (action === 'round') gameState.scene.round++;
+      if (action === 'pause') gameState.scene.paused = !gameState.scene.paused;
+      renderScene();
+      broadcastState();
+    }
 
     // INITIALIZATION & URL PARSING
     window.addEventListener('DOMContentLoaded', () => {
@@ -1073,6 +1125,7 @@
     }
 
     function setupGMInterface() {
+      renderScene();
       document.getElementById('lobby-screen').classList.add('hidden');
       document.getElementById('gm-panel').classList.remove('hidden');
       document.getElementById('player-guide-panel').classList.add('hidden');
@@ -1180,7 +1233,7 @@
       if (!data) return;
 
       if (data.type === 'JOIN_REQUEST') {
-        const id = data.player.id || peerId;
+        const id = peerId;
         gameState.players[id] = {
           ...data.player,
           id: id,
@@ -1196,7 +1249,7 @@
       }
       else if (data.type === 'REQUEST_ROLL') {
         const allowed = (gameState.dicePermission === 'ALL') || (gameState.dicePermission === peerId);
-        if (allowed) {
+        if (allowed && gameState.players[peerId] && !gameState.scene.paused) {
           executeCentralRoll(gameState.players[peerId]?.name || 'Tripulante');
         } else {
           if (connections[peerId]) {
@@ -1213,6 +1266,7 @@
 
       if (data.type === 'STATE_UPDATE') {
         gameState = data.state;
+        renderScene();
         renderMediaProjections();
         renderDiceArea();
         renderPlayers();
@@ -1486,6 +1540,7 @@
 
     // CENTRAL PUBLIC DICE ROLLER
     function requestCentralRoll() {
+      if (gameState.scene?.paused) return showToast('Rolagens pausadas pelo mestre.', 'warning');
       if (isGM) {
         executeCentralRoll('Mestre RPG');
       } else {

@@ -1,0 +1,39 @@
+:root { --brass: #e5c077; --ink: #0c2634; }
+#lobby-screen {
+  background-color: #082531;
+  background-image: repeating-radial-gradient(ellipse at 10% 115%, transparent 0 47px, #6db2ad2b 48px 49px, transparent 50px 71px),
+    repeating-linear-gradient(90deg, transparent 0 89px, #c4aa6a18 90px 91px),
+    radial-gradient(ellipse at 75% 10%, #256065, transparent 65%);
+}
+#lobby-screen > div {
+  margin: auto; border: 1px solid #ac8448; outline: 1px solid #e2bf7e80; outline-offset: 5px;
+  box-shadow: 0 28px 80px #001721af; animation: arrive .55s ease-out;
+}
+#lobby-screen h1 { color: #183e44; letter-spacing: .045em; line-height: 1; }
+.rose { display: grid; place-items: center; margin: 0 auto 12px; width: 50px; height: 50px;
+  border: 1px solid #9a743b; outline: 1px dashed #9a743b; outline-offset: 3px; border-radius: 50%; }
+.rose span { color: #84602b; font-size: 40px; line-height: 1; animation: needle 7s ease-in-out infinite alternate; }
+#voyage { margin: 18px auto 0; width: min(96%, 90rem); border-left: 4px solid var(--brass);
+  background: linear-gradient(105deg,#14484b,#0d2438); padding: 16px clamp(16px,4vw,60px); border-radius: 0 14px 14px 0; }
+#voyage[data-weather="Tempestade"] { background: linear-gradient(105deg,#4d395c,#182738); }
+#voyage[data-weather="Porto"] { background: linear-gradient(105deg,#64472e,#173942); }
+#voyage small { color: var(--brass); text-transform: uppercase; letter-spacing: .14em; font-weight: 700; }
+#voyage h2 { font: 700 clamp(22px,3vw,36px) Cinzel,serif; color: #fff4d9; }
+#voyage p { color: #dfedec; overflow-wrap: anywhere; }
+.helm { background: var(--ink); border: 1px solid #56827d; border-radius: 12px; padding: 14px; }
+.helm summary { cursor: pointer; color: var(--brass); font: 700 19px Cinzel,serif; }
+.helm form,.helm label { display: grid; gap: 5px; }
+.helm form { gap: 10px; margin: 16px 0 10px; }
+.helm label { font-size: 13px; color: #e3eeee; }
+.helm input,.helm select,.helm button { padding: 9px; border-radius: 6px; border: 1px solid #63847e; background: #091e2b; color: white; }
+.helm button.primary { background: var(--brass); color: var(--ink); font-weight: 700; }
+.helm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.helm-actions button { flex: 1; font-size: 13px; }
+button { transition: filter .18s, transform .18s; }
+button:hover { filter: brightness(1.1); }
+button:active { transform: translateY(1px); }
+@keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
+@keyframes needle { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
