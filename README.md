@@ -6,6 +6,7 @@ Mesa virtual em português para narrar e jogar RPG com uma tripulação.
 
 - Abra `index.html` no navegador para experimentar a demonstração. Ela começa com uma tempestade, duas fichas fictícias e um NPC.
 - Para jogar com pessoas em outros aparelhos, hospede esta pasta como site estático em HTTPS. O mestre cria a mesa e compartilha o convite. A comunicação ao vivo usa PeerJS e WebRTC, e a mesa continua aberta enquanto o navegador do mestre estiver conectado.
+- Ao entrar pelo convite, cada pessoa escolhe **Player** (entra na tripulação e ocupa vaga) ou **Observador** (acompanha a sessão sem ocupar vaga nem participar da ordem de turnos). A lista de observadores fica visível na mesa.
 - Cenas preparadas, roteiro e diário são guardados no navegador. O histórico público, a rodada e as fichas da mesa pertencem à sessão atual.
 
 ## Comandos do mestre
