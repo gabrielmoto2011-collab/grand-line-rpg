@@ -6,11 +6,11 @@
   <title>Grand Line VTT - One Piece RPG</title>
   
   <link rel="stylesheet" href="utilitarios.css">
-  <meta name="theme-color" content="#1d1714">
+  <meta name="theme-color" content="#11263b">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700;800&family=Pirata+One&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Cinzel:wght@600;700;900&family=Inter:wght@400;500;600;700;800&family=Pirata+One&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
   <style>
     ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -250,9 +250,8 @@
         <div class="lobby-brand"><span class="deck-emblem"><i class="fa-solid fa-anchor" aria-hidden="true"></i></span> GRAND LINE VTT</div>
         <div class="lobby-story">
           <p class="deck-label">Mesa virtual de One Piece RPG</p>
-          <h1 id="lobby-title">Grand<br>Line</h1>
-          <span class="lobby-divider" aria-hidden="true"></span>
-          <p>Reúna a tripulação no porto.</p>
+          <h1 id="lobby-title">Grand <span>Line</span></h1>
+          <p>Reúna a tripulação e zarpe.</p>
         </div>
       </div>
       <div class="lobby-controls">
@@ -263,7 +262,7 @@
           <h2 id="lobby-heading">Embarque na mesa</h2>
           <div class="lobby-tabs" aria-label="Modo de embarque">
             <button id="tab-join-btn" type="button" onclick="switchLobbyTab('join')" aria-pressed="true"><i class="fa-solid fa-door-open" aria-hidden="true"></i> Entrar na mesa</button>
-            <button id="tab-create-btn" type="button" onclick="switchLobbyTab('create')" aria-pressed="false"><i class="fa-solid fa-chess-rook" aria-hidden="true"></i> Sou o mestre</button>
+            <button id="tab-create-btn" type="button" onclick="switchLobbyTab('create')" aria-pressed="false"><i class="fa-solid fa-compass" aria-hidden="true"></i> Sou o mestre</button>
           </div>
           <form id="join-form" class="lobby-form" onsubmit="event.preventDefault(); joinRoomAsPlayer()">
             <label for="join-room-id">Código da sala</label>
@@ -300,7 +299,7 @@
             <input id="create-room-name" maxlength="44" type="text" autocomplete="off" spellcheck="false" placeholder="Ex. MAR-DE-VIDRO">
             <button id="create-submit-btn" class="deck-primary" type="submit">Criar mesa <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
           </form>
-          <button type="button" class="demo-button" onclick="createRoomAsGM(true)"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Experimentar uma mesa de demonstração<span>Com tempestade e fichas de exemplo</span></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+          <button type="button" class="demo-button" onclick="createRoomAsGM(true)"><i class="fa-solid fa-ship" aria-hidden="true"></i><span>Experimentar uma mesa de demonstração<span>Com uma tripulação pronta para zarpar</span></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
           <p id="lobby-status" class="lobby-status" role="status" hidden></p>
           <button type="button" class="sound-onboarding" onclick="AudioFX.unlock(); AudioFX.playClick(); showToast('Som ativado — você ouvirá os efeitos da aventura.', 'success')"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Ativar som da aventura</button>
         </div>
@@ -507,7 +506,7 @@
             <span class="deck-label">Painel do mestre</span>
             <h2>Ponte de comando</h2>
           </div>
-          <span class="deck-emblem gm-emblem"><i class="fa-solid fa-chess-rook" aria-hidden="true"></i></span>
+          <span class="deck-emblem gm-emblem"><i class="fa-solid fa-compass" aria-hidden="true"></i></span>
         </div>
         <div class="gm-tabs" aria-label="Ferramentas do mestre">
           <button type="button" id="gmtab-btn-scene" onclick="switchGmTab('scene')" aria-pressed="true"><i class="fa-solid fa-compass" aria-hidden="true"></i> Cena</button>
@@ -1217,7 +1216,7 @@
 
       isGM = true;
       if (demo) {
-        gameState.scene = { ...gameState.scene, name: 'Fortaleza sob a tormenta', weather: 'Tempestade', goal: 'Leve a tripulação em segurança até o porto.' };
+        gameState.scene = { ...gameState.scene, name: 'Rumo ao Arquipélago do Sol', weather: 'Mar aberto', goal: 'Siga a corrente até a ilha e encontre um porto para a tripulação.' };
         gameState.players = {
           demo_iris: { id: 'demo_iris', name: 'Íris do Farol', hp: 72, maxHp: 85, bounty: 2400000, status: [], avatar: '' },
           demo_bento: { id: 'demo_bento', name: 'Bento Maré Alta', hp: 49, maxHp: 70, bounty: 1800000, status: ['Haki'], avatar: '' }
@@ -1755,13 +1754,14 @@
         const change = before === undefined || before === hp ? '' : hp < before ? 'hurt' : 'heal';
         return `
           <article class="crew-sheet ${stats.includes('ROOM') ? 'room-effect' : stats.includes('Haki') ? 'haki-effect' : ''}" data-active="${active}" data-change="${change}">
+            <p class="crew-poster-title" aria-hidden="true">Procurado</p>
             <div class="crew-visual">
               ${portrait(p)}
               ${active ? '<span class="crew-turn">Vez agora</span>' : ''}
             </div>
             <div class="crew-card-copy">
               <h3>${escapeHtml(p.name)}${p.id === myPlayerInfo.id ? ' <span class="crew-you">(você)</span>' : ''}</h3>
-              <small>฿ ${formatBounty(p.bounty)}</small>
+              <p class="crew-bounty"><span>Recompensa</span> <strong>฿ ${formatBounty(p.bounty)}</strong></p>
               <div class="crew-life"><span>Vida</span><span>${hp} / ${max} HP</span></div>
               <progress aria-label="Vida de ${escapeHtml(p.name)}" max="${max}" value="${Math.max(0, Math.min(hp, max))}" data-low="${hp < max * .3}"></progress>
               ${stats.length ? '<div class="crew-tags">' + stats.map(tag => '<span>' + escapeHtml(tag) + '</span>').join('') + '</div>' : ''}

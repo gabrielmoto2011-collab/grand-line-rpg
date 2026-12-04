@@ -15,7 +15,7 @@
 .rose span { color: #84602b; font-size: 40px; line-height: 1; animation: needle 7s ease-in-out infinite alternate; }
 .demo-button { display: block; width: 100%; color: #263d43; font-weight: 700; font-size: .8rem; padding: .65rem; border: 1px solid #876b43; border-radius: .65rem; }
 body[data-voyage-weather="Tempestade"] {
-  background: linear-gradient(#170f0dd6, #160f0d 75vh), url("fortaleza-tempestade.jpg") 58% 20% / cover fixed;
+  background: linear-gradient(#101e2bd6, #0b1928 75vh), url("fortaleza-tempestade.jpg") 58% 20% / cover fixed;
 }
 #voyage {
   isolation: isolate; position: relative; overflow: hidden;
