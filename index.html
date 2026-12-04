@@ -65,6 +65,7 @@
   </style>
   <link rel="stylesheet" href="expedicao.css">
   <link rel="stylesheet" href="conves.css">
+  <link rel="stylesheet" href="mesa.css">
 </head>
 <body class="bg-ocean-950 text-slate-100 font-sans min-h-screen flex flex-col selection:bg-gold-500 selection:text-ocean-950 relative overflow-x-hidden">
 
@@ -315,6 +316,7 @@
         <a href="#voyage"><i class="fa-solid fa-compass" aria-hidden="true"></i> Cena</a>
         <a href="#deck-dice"><i class="fa-solid fa-dice-d20" aria-hidden="true"></i> Dados</a>
         <a href="#deck-crew"><i class="fa-solid fa-users" aria-hidden="true"></i> Tripulação</a>
+        <a href="#deck-map"><i class="fa-solid fa-map" aria-hidden="true"></i> Mapas</a>
         <a id="gm-shortcut" class="hidden" href="#gm-panel"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Mestre</a>
       </nav>
       <div class="table-tools">
@@ -336,6 +338,7 @@
 
   <main class="deck-layout">
     <section class="deck-board" aria-label="Cena e tripulação">
+    <div class="scene-board">
   <section id="voyage" hidden data-weather="Mar aberto" aria-labelledby="voyage-title">
     <div id="cinema-sky" aria-hidden="true"></div>
     <div id="cinema-fog" aria-hidden="true"></div>
@@ -356,85 +359,21 @@
       <div class="cinema-cue-copy"><span id="cinema-cue-tag"></span><strong id="cinema-cue-title"></strong></div>
     </div>
   </section>
-
-      <!-- 3 ORGANIZED MEDIA PROJECTION AREAS -->
-      <div class="deck-panel deck-projection">
-        
-        <div class="flex items-center justify-between pb-2 border-b border-slate-700/80">
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-images text-gold-400 text-lg"></i>
-            <h2>Projeções da mesa</h2>
-          </div>
+      <section id="turn-board" class="watch-board" aria-labelledby="turn-heading">
+        <div class="watch-round">
+          <span>Rodada</span>
+          <strong id="watch-round">01</strong>
         </div>
-
-        <!-- STAGE GRID: 1 Main Large + 2 Side Medium/Small Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-
-          <!-- 1) MAIN STAGE: Cenário & Oponente (Large - Cols 1-7) -->
-          <div class="md:col-span-7 flex flex-col gap-1.5">
-            <span class="text-xs font-heading font-bold text-gold-400 uppercase flex items-center gap-1.5">
-              <i class="fa-solid fa-location-dot"></i> Cenário
-            </span>
-            <div id="stage-main-frame" class="w-full h-[280px] sm:h-[320px] bg-ocean-950/90 rounded-xl border border-slate-700 overflow-hidden relative group flex flex-col items-center justify-center shadow-inner">
-              <img id="stage-main-img" class="w-full h-full object-contain hidden" alt="Cenário e Inimigo">
-              <div id="stage-main-placeholder" class="text-center p-6 text-slate-500">
-                <i class="fa-solid fa-volcano text-5xl mb-2 text-slate-700"></i>
-                <p class="font-heading text-xs text-slate-400">Nenhum cenário ou oponente projetado.</p>
-              </div>
-              <div id="stage-main-caption-bar" class="absolute bottom-0 inset-x-0 bg-ocean-950/90 border-t border-gold-600/40 p-2 text-center hidden">
-                <p id="stage-main-caption-text" class="font-heading text-xs font-bold text-gold-300"></p>
-              </div>
-            </div>
+        <div class="watch-main">
+          <div class="watch-heading">
+            <h3 id="turn-heading">Ordem dos turnos</h3>
+            <p id="watch-turn" role="status">Dados livres</p>
           </div>
-
-          <!-- RIGHT SIDE STACK: Mapa da Ilha & Barco da Tripulação (Cols 8-12) -->
-          <div class="md:col-span-5 flex flex-col gap-4">
-            
-            <!-- 2) MAPA DA ILHA (Medium) -->
-            <div class="flex flex-col gap-1.5 flex-1">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-heading font-bold text-gold-400 uppercase flex items-center gap-1.5">
-                  <i class="fa-solid fa-map"></i> Mapa da ilha
-                </span>
-                <button id="zoom-map-btn" onclick="openMapZoomModal()" class="text-[10px] text-gold-400 hover:underline hidden">
-                  <i class="fa-solid fa-magnifying-glass-plus mr-1"></i> Ampliar Mapa
-                </button>
-              </div>
-              <div id="stage-map-frame" class="w-full h-[145px] bg-ocean-950/90 rounded-xl border border-slate-700 overflow-hidden relative group flex flex-col items-center justify-center shadow-inner">
-                <img id="stage-map-img" class="w-full h-full object-cover hidden group-hover:scale-105 transition-all duration-300" alt="Mapa da Ilha">
-                <div id="stage-map-placeholder" class="text-center p-3 text-slate-500">
-                  <i class="fa-solid fa-map-location-dot text-3xl mb-1 text-slate-700"></i>
-                  <p class="font-heading text-[11px] text-slate-400">Sem Mapa da Ilha</p>
-                </div>
-                <div class="absolute inset-0 bg-ocean-950/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-gold-300 text-xs font-heading font-bold">
-                  <i class="fa-solid fa-expand mr-1.5"></i> Clique para Ampliar
-                </div>
-              </div>
-            </div>
-
-            <!-- 3) BARCO DA TRIPULAÇÃO (Small) -->
-            <div class="flex flex-col gap-1.5">
-              <span class="text-xs font-heading font-bold text-gold-400 uppercase flex items-center gap-1.5">
-                <i class="fa-solid fa-anchor"></i> Navio
-              </span>
-              <div id="stage-ship-frame" class="w-full h-[115px] bg-ocean-950/90 rounded-xl border border-slate-700 overflow-hidden relative flex items-center gap-3 p-2 shadow-inner">
-                <div class="w-24 h-full rounded-lg bg-ocean-900 border border-slate-800 overflow-hidden shrink-0 flex items-center justify-center">
-                  <img id="stage-ship-img" class="w-full h-full object-cover hidden" alt="Barco">
-                  <i id="stage-ship-placeholder-icon" class="fa-solid fa-ship text-3xl text-slate-700"></i>
-                </div>
-                <div class="flex-1 min-w-0">
-                  <span class="text-[9px] font-heading font-bold text-slate-500 uppercase tracking-wider block">Embarcação</span>
-                  <h4 id="stage-ship-name" class="font-pirate text-xl text-gold-300 truncate">Going Merry / Thousand Sunny</h4>
-                  <p id="stage-ship-status" class="text-[10px] text-slate-400 mt-0.5">Navio da Tripulação</p>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
+          <ol id="turn-queue" class="turn-queue"></ol>
+          <p id="turn-queue-empty" class="deck-muted">Aguardando tripulantes aptos para jogar.</p>
         </div>
-
-      </div>
+      </section>
+    </div>
 
       <!-- CENTRAL PUBLIC DICE ROLLER -->
       <section id="deck-dice" class="deck-panel">
@@ -468,7 +407,7 @@
               <i class="fa-solid fa-dice-d20" aria-hidden="true"></i> Rolar dado
             </button>
             <p id="roll-lock-notice" class="text-[11px] text-center font-semibold text-pirateRed-800 hidden">
-              <i class="fa-solid fa-lock mr-1"></i> Giro restrito pelo Mestre no momento.
+              <i class="fa-solid fa-lock mr-1" aria-hidden="true"></i> <span id="roll-lock-copy">Rolagem restrita pelo mestre.</span>
             </p>
           </div>
 
@@ -492,6 +431,39 @@
         <div class="deck-panel-heading"><div class="flex items-center gap-2"><i class="fa-solid fa-eye deck-gold" aria-hidden="true"></i><h2>Observadores</h2></div><span id="observer-count" class="crew-count" aria-label="Número de observadores">0</span></div>
         <p class="deck-muted">Acompanhando a aventura sem ocupar vaga de player.</p>
         <div id="observers-list" class="observer-list"><span class="deck-muted">Nenhum observador conectado.</span></div>
+      </section>
+
+      <section id="deck-map" class="deck-panel deck-projection" aria-labelledby="projection-heading">
+        <div class="deck-panel-heading">
+          <div class="flex items-center gap-2"><i class="fa-solid fa-map deck-gold" aria-hidden="true"></i><h2 id="projection-heading">Mapas e projeções</h2></div>
+        </div>
+        <div class="projection-grid">
+          <section class="projection-slot">
+            <h3>Cenário</h3>
+            <div id="stage-main-frame" class="projection-frame">
+              <img id="stage-main-img" class="hidden" alt="Cenário projetado pelo mestre">
+              <p id="stage-main-placeholder" class="projection-empty"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Aguardando uma imagem do mestre</p>
+              <div id="stage-main-caption-bar" class="projection-caption hidden"><p id="stage-main-caption-text"></p></div>
+            </div>
+          </section>
+          <section class="projection-slot">
+            <div class="projection-label">
+              <h3>Mapa da ilha</h3>
+              <button type="button" id="zoom-map-btn" class="hidden" onclick="openMapZoomModal()"><i class="fa-solid fa-expand" aria-hidden="true"></i> Ampliar mapa</button>
+            </div>
+            <div id="stage-map-frame" class="projection-frame">
+              <img id="stage-map-img" class="hidden" alt="Mapa da ilha projetado pelo mestre">
+              <p id="stage-map-placeholder" class="projection-empty"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Aguardando o mapa da ilha</p>
+            </div>
+          </section>
+          <section id="stage-ship-frame" class="projection-ship">
+            <div class="ship-portrait">
+              <img id="stage-ship-img" class="hidden" alt="Navio da tripulação">
+              <i id="stage-ship-placeholder-icon" class="fa-solid fa-ship" aria-hidden="true"></i>
+            </div>
+            <div><h3>Navio da tripulação</h3><p id="stage-ship-name">Going Merry</p></div>
+          </section>
+        </div>
       </section>
 
     </section>
@@ -518,6 +490,14 @@
           <button type="button" id="gmtab-btn-script" onclick="switchGmTab('script')" aria-pressed="false"><i class="fa-solid fa-scroll" aria-hidden="true"></i> Roteiro</button>
         </div>
 
+        <fieldset class="gm-quick">
+          <legend>Turnos e dados</legend>
+          <button type="button" id="next-turn-btn" onclick="advanceTurn()"><i class="fa-solid fa-forward-step" aria-hidden="true"></i> Próximo turno</button>
+          <button type="button" onclick="changeScene('round')"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i> Avançar rodada</button>
+          <button type="button" id="pause-scene" onclick="changeScene('pause')"><i class="fa-solid fa-pause" aria-hidden="true"></i> <span id="pause-scene-label">Pausar rolagens</span></button>
+          <button type="button" onclick="changeDicePermission('ALL')"><i class="fa-solid fa-unlock" aria-hidden="true"></i> Liberar para todos</button>
+        </fieldset>
+
         <section id="gmtab-scene" class="helm">
           <div class="scene-library">
             <label for="scene-saved">Cenas preparadas</label>
@@ -525,17 +505,17 @@
           </div>
           <form onsubmit="publishScene(event)">
             <label>Cena atual<input id="scene-name" maxlength="80" required placeholder="Porto de Loguetown"></label>
-            <label>Objetivo da tripulação<input id="scene-goal" maxlength="160" placeholder="Encontrar o navegador antes da maré subir"></label>
+            <label>Objetivo da tripulação<textarea id="scene-goal" maxlength="160" rows="2" placeholder="Encontrar o navegador antes da maré subir"></textarea></label>
             <button class="primary">Publicar cena</button>
           </form>
           <fieldset class="helm-effects cinema-options">
             <legend>Clima ao vivo</legend>
             <div class="helm-weather" id="scene-weather">
-              <button type="button" data-weather="Mar aberto" onclick="setSceneWeather(this.dataset.weather)">Mar aberto</button>
-              <button type="button" data-weather="Tempestade" onclick="setSceneWeather(this.dataset.weather)">Tempestade</button>
-              <button type="button" data-weather="Neblina" onclick="setSceneWeather(this.dataset.weather)">Neblina</button>
-              <button type="button" data-weather="Noite" onclick="setSceneWeather(this.dataset.weather)">Noite</button>
-              <button type="button" data-weather="Porto" onclick="setSceneWeather(this.dataset.weather)">Porto</button>
+              <button type="button" data-weather="Mar aberto" onclick="setSceneWeather(this.dataset.weather)"><i class="fa-solid fa-water" aria-hidden="true"></i> Mar aberto</button>
+              <button type="button" data-weather="Tempestade" onclick="setSceneWeather(this.dataset.weather)"><i class="fa-solid fa-cloud-bolt" aria-hidden="true"></i> Tempestade</button>
+              <button type="button" data-weather="Neblina" onclick="setSceneWeather(this.dataset.weather)"><i class="fa-solid fa-smog" aria-hidden="true"></i> Neblina</button>
+              <button type="button" data-weather="Noite" onclick="setSceneWeather(this.dataset.weather)"><i class="fa-solid fa-moon" aria-hidden="true"></i> Noite</button>
+              <button type="button" data-weather="Porto" onclick="setSceneWeather(this.dataset.weather)"><i class="fa-solid fa-anchor" aria-hidden="true"></i> Porto</button>
             </div>
             <label>Intensidade
               <select id="scene-intensity" onchange="setSceneIntensity(Number(this.value))">
@@ -551,15 +531,6 @@
               <button type="button" onclick="triggerBattleConfrontationEvent()">Confronto</button>
               <button type="button" onclick="sendGmPing()">Alerta</button>
               <button type="button" onclick="triggerSessionEndEvent()">Fim da sessão</button>
-            </div>
-          </fieldset>
-          <fieldset class="helm-effects">
-            <legend>Turnos e dados</legend>
-            <div class="helm-weather">
-              <button type="button" id="next-turn-btn" onclick="advanceTurn()">Próximo turno</button>
-              <button type="button" onclick="changeScene('round')">Avançar rodada</button>
-              <button type="button" id="pause-scene" onclick="changeScene('pause')">Pausar rolagens</button>
-              <button type="button" onclick="changeDicePermission('ALL')">Liberar para todos</button>
             </div>
           </fieldset>
         </section>
@@ -753,7 +724,7 @@
         <div class="deck-panel-heading"><h2>Sua ficha</h2></div>
         <div id="personal-sheet" class="personal-sheet"><p class="deck-muted">Aguardando a ficha da tripulação…</p></div>
       </section>
-      <section class="deck-panel" aria-labelledby="activity-heading">
+      <section id="activity-panel" class="deck-panel" aria-labelledby="activity-heading">
         <div class="deck-panel-heading"><h2 id="activity-heading">Atividade da mesa</h2><i class="fa-solid fa-list-ul deck-gold" aria-hidden="true"></i></div>
         <ol id="session-log" class="session-log" aria-live="polite"><li class="deck-muted">Cenas, turnos e rolagens aparecem aqui.</li></ol>
       </section>
@@ -981,7 +952,8 @@
         const element = document.getElementById(id);
         if (element.textContent !== value) element.textContent = value;
       }
-      document.getElementById('pause-scene').textContent = scene.paused ? 'Retomar rolagens' : 'Pausar rolagens';
+      document.getElementById('pause-scene-label').textContent = scene.paused ? 'Retomar rolagens' : 'Pausar rolagens';
+      document.getElementById('pause-scene').dataset.paused = String(scene.paused);
       document.getElementById('cinema-status').textContent = isLocalFallback ? 'CENA LOCAL' : 'CENA AO VIVO';
       document.getElementById('scene-intensity').value = scene.intensity || 2;
       for (const button of document.querySelectorAll('#scene-weather button')) {
@@ -1501,6 +1473,7 @@
         renderMediaProjections();
         renderDiceArea();
         renderPlayers();
+        renderObservers();
         renderSessionLog();
       }
       else if (data.type === 'SCENE_UPDATE') {
@@ -1741,7 +1714,9 @@
       const grid = document.getElementById('players-grid');
       const players = Object.values(gameState.players);
       document.getElementById('crew-count').textContent = players.length;
-      document.getElementById('next-turn-btn').disabled = !players.some(isAvailableForTurn);
+      const queue = turnQueue();
+      document.getElementById('next-turn-btn').disabled = !queue.length;
+      renderTurnQueue(queue);
 
       grid.innerHTML = players.map(p => {
         const active = p.id === gameState.dicePermission;
@@ -1793,6 +1768,7 @@
 
     // CENTRAL PUBLIC DICE ROLLER
     function requestCentralRoll() {
+      if (!isGM && myPlayerInfo.joinRole === 'observer') return;
       if (gameState.scene?.paused) return showToast('Rolagens pausadas pelo mestre.', 'warning');
       if (isGM) {
         executeCentralRoll('Mestre RPG');
@@ -1841,14 +1817,24 @@
       const turnIndicator = document.getElementById('dice-turn-indicator');
       const paused = Boolean(scene?.paused);
       const player = gameState.players[dicePermission];
-      const allowed = isGM || dicePermission === 'ALL' || myPlayerInfo.id === dicePermission;
+      const observer = !isGM && myPlayerInfo.joinRole === 'observer';
+      const allowed = !observer && (isGM || dicePermission === 'ALL' || myPlayerInfo.id === dicePermission);
+      const turnStatus = dicePermission === 'ALL' ? 'Dados livres'
+        : dicePermission === 'GM_ONLY' ? 'Dados do mestre'
+        : player?.id === myPlayerInfo.id ? 'Sua vez' : 'Vez de ' + (player?.name || 'um tripulante');
+      const watch = document.getElementById('watch-turn');
+      const watchStatus = paused ? 'Rolagens pausadas' : turnStatus;
+      if (watch.textContent !== watchStatus) watch.textContent = watchStatus;
+      watch.dataset.paused = String(paused);
+      document.getElementById('watch-round').textContent = String(scene?.round ?? 1).padStart(2, '0');
       turnIndicator.dataset.turn = paused ? 'paused' : 'open';
       turnIndicator.textContent = paused ? 'Rolagens pausadas'
         : dicePermission === 'ALL' ? 'Livre para todos'
         : dicePermission === 'GM_ONLY' ? 'Exclusivo do mestre'
-        : player?.id === myPlayerInfo.id ? 'Sua vez' : 'Vez de ' + (player?.name || 'um tripulante');
+        : turnStatus;
       document.getElementById('roll-central-btn').disabled = paused || !allowed;
-      document.getElementById('roll-lock-notice').classList.toggle('hidden', allowed || paused);
+      document.getElementById('roll-lock-copy').textContent = observer ? 'Você está assistindo à partida.' : 'Rolagem restrita pelo mestre.';
+      document.getElementById('roll-lock-notice').classList.toggle('hidden', !observer && (allowed || paused));
       if (lastRoll.value !== null) {
         document.getElementById('dice-result-val').textContent = lastRoll.value;
         document.getElementById('dice-roller-name').textContent = 'Tirado por: ' + lastRoll.rollerName;
@@ -1881,9 +1867,39 @@
       return player.hp > 0 && !player.status.includes('Morto') && !player.status.includes('Nocauteado');
     }
 
+    function turnQueue() {
+      return Object.values(gameState.players).filter(isAvailableForTurn);
+    }
+
+    function renderTurnQueue(queue) {
+      const list = document.getElementById('turn-queue');
+      const current = queue.findIndex(player => player.id === gameState.dicePermission);
+      const next = current >= 0 && queue.length > 1 ? (current + 1) % queue.length : -1;
+      document.getElementById('turn-queue-empty').hidden = queue.length > 0;
+      list.hidden = queue.length === 0;
+      list.replaceChildren(...queue.map((player, index) => {
+        const item = document.createElement('li');
+        const number = document.createElement('span');
+        number.className = 'turn-number';
+        number.textContent = index + 1;
+        const name = document.createElement('strong');
+        name.textContent = player.name;
+        item.append(number, name);
+        if (index === current || index === next) {
+          const active = index === current;
+          item.dataset.position = active ? 'current' : 'next';
+          if (active) item.setAttribute('aria-current', 'step');
+          const label = document.createElement('small');
+          label.textContent = active ? 'Agora' : 'Próximo';
+          item.append(label);
+        }
+        return item;
+      }));
+    }
+
     function advanceTurn() {
       if (!isGM) return;
-      const queue = Object.values(gameState.players).filter(isAvailableForTurn);
+      const queue = turnQueue();
       const index = queue.findIndex(player => player.id === gameState.dicePermission);
       if (!queue.length) return;
       const next = (index + 1) % queue.length;

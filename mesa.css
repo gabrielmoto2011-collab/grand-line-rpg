@@ -1,0 +1,272 @@
+#table-shell {
+  --room-edge: #36546a;
+  --room-ink: #071a2a;
+  --room-panel: #10283b;
+  --room-paper: #ffebc1;
+  --room-sun: #ffcd68;
+  --room-jade: #92e5d7;
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 18% 0%, #1c496671, transparent 55rem);
+}
+
+#table-shell .table-header {
+  background: #0b2031f7;
+  border-bottom: 1px solid #729eb465;
+  box-shadow: 0 6px 22px #06121f6b;
+}
+
+#table-shell :is(.table-bar, .table-session, .deck-layout) {
+  width: min(calc(100% - 44px), 94rem);
+}
+
+#table-shell .table-nav {
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid #52798e69;
+  border-radius: 9px;
+  background: #091a2a;
+}
+
+#table-shell .table-nav a {
+  min-height: 35px;
+  padding-inline: clamp(6px, 1vw, 13px);
+  font-weight: 700;
+}
+
+#table-shell .table-nav a:hover { color: white; background: #27506a; }
+#table-shell #gm-shortcut { color: #fff3cd; }
+
+#table-shell .table-session {
+  min-height: 46px;
+  margin-block: 12px 9px;
+  padding: 4px 10px;
+  border: 1px solid #456a819c;
+  border-radius: 8px;
+  background: #0d2234a6;
+}
+
+#table-shell .session-invite button { background: #16374f; }
+#table-shell .session-invite button:hover { border-color: #e7bd6f; }
+
+#table-shell .deck-layout {
+  grid-template-columns: minmax(0, 1fr) clamp(322px, 28vw, 410px);
+  gap: 17px;
+}
+
+#table-shell :is(.deck-board, .deck-sidebar) { gap: 16px; }
+#table-shell :is(#deck-dice, #deck-crew, #observer-panel, #deck-map) { order: initial; }
+
+#table-shell :is(.deck-panel, .scene-board) {
+  border: 1px solid var(--room-edge);
+  border-radius: 11px;
+  box-shadow: 0 5px 0 #060f1a, 0 13px 27px #06142163;
+}
+
+#table-shell .deck-panel {
+  background: linear-gradient(145deg, #1a394e, var(--room-panel) 55%);
+}
+
+#table-shell .deck-panel-heading h2 { font-size: 1.47rem; }
+
+.scene-board { min-width: 0; background: #10283d; }
+
+#table-shell #voyage {
+  min-height: clamp(340px, 35vw, 530px);
+  border: 0;
+  border-radius: 10px 10px 0 0;
+  box-shadow: none;
+}
+
+#table-shell #voyage:fullscreen { min-height: 100%; border-radius: 0; }
+
+#table-shell #voyage h2 {
+  max-width: 24ch;
+  font-size: clamp(2.55rem, 5.1vw, 6.25rem);
+}
+
+#table-shell #voyage p {
+  max-width: 52ch;
+  margin-top: 9px;
+  color: #fcf6e6;
+  font-size: clamp(.87rem, 1.22vw, 1.05rem);
+}
+
+#table-shell .voyage-copy small {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 4px 8px;
+  background: var(--room-sun);
+  border: 1px solid #132535;
+  color: var(--room-ink);
+  box-shadow: 2px 2px 0 #0c1a2a;
+}
+
+/* The VTT's watch board follows the same order as the master's Next turn action. */
+.watch-board {
+  display: grid;
+  grid-template-columns: minmax(76px, 10.4%) minmax(0, 1fr);
+  border-top: 2px solid #d6a55e;
+  background: linear-gradient(125deg, #16344b, #10283d);
+  border-radius: 0 0 10px 10px;
+}
+
+.watch-round {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  align-self: stretch;
+  min-height: 89px;
+  padding: 8px 6px;
+  color: #fff0cb;
+  border-right: 1px solid #789eaf50;
+  background: #0d2437;
+  border-radius: 0 0 0 10px;
+}
+
+.watch-round span { font-size: .63rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
+.watch-round strong { max-width: 100%; overflow-wrap: anywhere; text-align: center; font: 800 clamp(1.82rem, 3vw, 3rem) / 1 var(--deck-display); color: var(--room-sun); font-variant-numeric: tabular-nums; }
+.watch-main { min-width: 0; padding: 10px clamp(10px, 1.6vw, 20px) 12px; }
+.watch-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 15px; margin-bottom: 6px; }
+.watch-heading h3 { font: 800 1.28rem / 1 var(--deck-display); text-transform: uppercase; color: #fff3da; }
+#watch-turn { font-size: .75rem; color: var(--room-jade); font-weight: 700; overflow-wrap: anywhere; }
+#watch-turn[data-paused="true"] { color: var(--room-sun); }
+.turn-queue { display: flex; flex-wrap: wrap; gap: 5px; max-height: 8rem; overflow: auto; }
+.turn-queue li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 3px 7px 3px 4px;
+  background: #0d2437;
+  border: 1px solid #4a6d87;
+  border-radius: 5px;
+  color: #f0f6f6;
+  font-size: .74rem;
+}
+
+.turn-queue li strong { overflow-wrap: anywhere; min-width: 0; }
+.turn-number { min-width: 1.45em; align-self: center; text-align: center; font-variant-numeric: tabular-nums; color: #c3eff5; }
+.turn-queue li small { color: #b7f4e9; font-size: .62rem; font-weight: 800; }
+.turn-queue li[data-position="current"] { border-color: #ffe09f; color: #211f20; background: var(--room-sun); }
+.turn-queue li[data-position="current"] :is(.turn-number, small) { color: #502f22; }
+.turn-queue li[data-position="next"] { border-color: #6dd3c8; }
+
+/* The quick controls remain in the same place across the master's tabs. */
+#table-shell #gm-panel { position: relative; border-top: 2px solid var(--room-sun); }
+#table-shell #gm-panel .deck-panel-heading h2 { font-size: 1.95rem; }
+#table-shell .gm-tabs { border-color: #5179909c; background: #0a1e31; }
+#table-shell .gm-tabs button[aria-pressed="true"] { background: #813d3b; box-shadow: inset 0 0 0 1px #e9a2769a; }
+
+.gm-quick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid #5179909c;
+  border-radius: 7px;
+  background: #0b2032;
+}
+
+.gm-quick legend { padding: 0 5px; color: var(--room-sun); font: 800 .94rem var(--deck-display); text-transform: uppercase; letter-spacing: .05em; }
+.gm-quick button {
+  min-height: 37px;
+  padding: 5px 4px;
+  border-radius: 5px;
+  border: 1px solid #527a94;
+  background: #21455d;
+  font-size: .72rem;
+  font-weight: 750;
+}
+
+.gm-quick button i { margin-inline-end: 3px; }
+.gm-quick #next-turn-btn { background: var(--room-sun); border-color: #ffdb8e; color: #222127; }
+.gm-quick #pause-scene[data-paused="true"] { background: #6b3835; border-color: #e89b75; color: #fff1db; }
+#table-shell #scene-weather button i { color: #a8e5df; margin-inline-end: 2px; }
+#table-shell #scene-weather button[aria-pressed="true"] i { color: #663719; }
+#table-shell #scene-goal { min-width: 0; width: 100%; padding: 8px 9px; border: 1px solid var(--deck-line); border-radius: 6px; resize: vertical; background: var(--deck-well); color: #f7f8f3; }
+#table-shell #gmtab-scene .primary { border-color: #f2bf6e; }
+
+#table-shell #deck-dice .deck-dice-body { grid-template-columns: minmax(0, 1.1fr) minmax(130px, .65fr); }
+#table-shell .dice-token { flex-basis: 64px; min-height: 68px; background: radial-gradient(#2b526c, #152f49 57%, #ddae5b); }
+#table-shell #roll-central-btn { min-height: 49px; }
+
+#table-shell #players-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 205px), 1fr)); gap: 13px; }
+#table-shell .crew-sheet { max-width: 320px; }
+
+#table-shell .deck-projection { gap: 0; }
+.projection-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.projection-slot { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.projection-label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.projection-grid h3 { font: 800 1rem var(--deck-display); text-transform: uppercase; letter-spacing: .04em; }
+.projection-label button { color: var(--room-sun); font-size: .75rem; text-decoration: underline; text-underline-offset: 3px; }
+#table-shell .projection-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(150px, 18vw, 238px);
+  overflow: hidden;
+  background: #091d2e;
+  border: 1px solid #506f86;
+  border-radius: 7px;
+}
+.projection-frame img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.projection-empty { color: #b9ccdb; display: grid; justify-items: center; gap: 7px; padding: 12px; text-align: center; font-size: .78rem; }
+.projection-empty i { font-size: 1.45rem; color: #82b8cb; }
+.projection-caption { position: absolute; inset: auto 0 0; padding: 7px; background: #081a2bed; color: var(--room-paper); overflow-wrap: anywhere; text-align: center; font-size: .78rem; }
+.projection-ship { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid var(--room-edge); border-radius: 7px; }
+.ship-portrait { display: grid; place-items: center; flex: 0 0 68px; height: 52px; overflow: hidden; border-radius: 5px; background: #17374d; color: #a5dce3; font-size: 1.3rem; }
+.ship-portrait img { width: 100%; height: 100%; object-fit: cover; }
+#stage-ship-name { color: var(--room-sun); font-size: .83rem; overflow-wrap: anywhere; }
+
+#table-shell #session-log li {
+  position: relative;
+  padding-inline-start: 16px;
+}
+
+#table-shell #session-log li:not(.deck-muted)::before {
+  position: absolute;
+  inset: 13px auto auto 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #6bc9be;
+  content: "";
+}
+
+#table-shell #session-log li[data-kind="roll"]::before { background: var(--room-sun); }
+#table-shell #session-log li[data-kind="turn"]::before { background: #f49b80; }
+
+@media (max-width: 990px) {
+  #table-shell :is(.table-bar, .table-session, .deck-layout) { width: calc(100% - 28px); }
+  #table-shell .deck-layout { grid-template-columns: minmax(0, 1fr) minmax(280px, 324px); gap: 12px; }
+  #table-shell #voyage { min-height: 360px; }
+  #table-shell #voyage:fullscreen { min-height: 100%; }
+}
+
+@media (max-width: 760px) {
+  #table-shell :is(.table-bar, .table-session, .deck-layout) { width: calc(100% - 20px); }
+  #table-shell .table-nav { justify-content: space-around; }
+  #table-shell .table-brand .deck-emblem { width: 32px; height: 32px; }
+  #table-shell .table-session { margin-block: 8px; padding: 6px 8px; }
+  #table-shell .deck-layout { grid-template-columns: minmax(0, 1fr); }
+  #table-shell #voyage { min-height: clamp(265px, 68vw, 360px); }
+  #table-shell #voyage:fullscreen { min-height: 100%; }
+  #table-shell #voyage h2 { font-size: clamp(2.2rem, 8vw, 3.7rem); }
+  #table-shell #voyage p { margin-top: 5px; }
+  #table-shell .watch-board { grid-template-columns: minmax(56px, 15%) minmax(0, 1fr); }
+  #table-shell .watch-round { min-height: 75px; }
+}
+
+@media (max-width: 390px) {
+  #table-shell .table-nav a { padding-inline: 4px; gap: 4px; }
+  #table-shell #players-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #table-shell .dice-token { flex-basis: 44px; min-height: 51px; }
+  #table-shell #deck-dice .deck-dice-body { grid-template-columns: minmax(0, 1fr) minmax(104px, .72fr); }
+}
+
+@media (max-width: 355px) {
+  #table-shell .table-nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; }
+  #table-shell .table-nav a { flex-direction: column; gap: 3px; padding: 3px 0; font-size: .64rem; }
+}
