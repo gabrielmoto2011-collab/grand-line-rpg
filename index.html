@@ -6,7 +6,7 @@
   <title>Grand Line VTT - One Piece RPG</title>
   
   <link rel="stylesheet" href="utilitarios.css">
-  <meta name="theme-color" content="#0c161d">
+  <meta name="theme-color" content="#1d1714">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -250,8 +250,9 @@
         <div class="lobby-brand"><span class="deck-emblem"><i class="fa-solid fa-anchor" aria-hidden="true"></i></span> GRAND LINE VTT</div>
         <div class="lobby-story">
           <p class="deck-label">Mesa virtual de One Piece RPG</p>
-          <h1 id="lobby-title">Grand<br>Line<span>.</span></h1>
-          <p>Reúna a tripulação e zarpe.</p>
+          <h1 id="lobby-title">Grand<br>Line</h1>
+          <span class="lobby-divider" aria-hidden="true"></span>
+          <p>Reúna a tripulação no porto.</p>
         </div>
       </div>
       <div class="lobby-controls">
@@ -261,8 +262,8 @@
           </div>
           <h2 id="lobby-heading">Embarque na mesa</h2>
           <div class="lobby-tabs" aria-label="Modo de embarque">
-            <button id="tab-join-btn" type="button" onclick="switchLobbyTab('join')" aria-pressed="true">Entrar na mesa</button>
-            <button id="tab-create-btn" type="button" onclick="switchLobbyTab('create')" aria-pressed="false">Sou o mestre</button>
+            <button id="tab-join-btn" type="button" onclick="switchLobbyTab('join')" aria-pressed="true"><i class="fa-solid fa-door-open" aria-hidden="true"></i> Entrar na mesa</button>
+            <button id="tab-create-btn" type="button" onclick="switchLobbyTab('create')" aria-pressed="false"><i class="fa-solid fa-chess-rook" aria-hidden="true"></i> Sou o mestre</button>
           </div>
           <form id="join-form" class="lobby-form" onsubmit="event.preventDefault(); joinRoomAsPlayer()">
             <label for="join-room-id">Código da sala</label>
@@ -271,8 +272,14 @@
             <input id="player-name" type="text" required maxlength="48" autocomplete="off" placeholder="Ex. Íris do Farol">
             <fieldset class="role-picker">
               <legend>Como você quer entrar?</legend>
-              <label><input type="radio" name="join-role" value="player" checked onchange="toggleJoinRole()"> <strong>Player</strong><small>Ocupa uma vaga e recebe uma ficha.</small></label>
-              <label><input type="radio" name="join-role" value="observer" onchange="toggleJoinRole()"> <strong>Observador</strong><small>Acompanha sem ocupar vaga ou turno.</small></label>
+              <label>
+                <input type="radio" name="join-role" value="player" checked onchange="toggleJoinRole()">
+                <strong>Player</strong><small>Joga com ficha e turno.</small>
+              </label>
+              <label>
+                <input type="radio" name="join-role" value="observer" onchange="toggleJoinRole()">
+                <strong>Observador</strong><small>Assiste sem ocupar vaga.</small>
+              </label>
             </fieldset>
             <div class="avatar-picker">
               <div class="lobby-avatar">
@@ -293,9 +300,9 @@
             <input id="create-room-name" maxlength="44" type="text" autocomplete="off" spellcheck="false" placeholder="Ex. MAR-DE-VIDRO">
             <button id="create-submit-btn" class="deck-primary" type="submit">Criar mesa <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
           </form>
-          <button type="button" class="demo-button" onclick="createRoomAsGM(true)"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span>Experimentar uma mesa de demonstração<span>Com tempestade e fichas de exemplo</span></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+          <button type="button" class="demo-button" onclick="createRoomAsGM(true)"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Experimentar uma mesa de demonstração<span>Com tempestade e fichas de exemplo</span></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
           <p id="lobby-status" class="lobby-status" role="status" hidden></p>
-          <button type="button" class="sound-onboarding" onclick="AudioFX.unlock(); AudioFX.playClick(); showToast('Som ativado — você ouvirá os efeitos da aventura.', 'success')"><i class="fa-solid fa-volume-high"></i> Ativar som da aventura</button>
+          <button type="button" class="sound-onboarding" onclick="AudioFX.unlock(); AudioFX.playClick(); showToast('Som ativado — você ouvirá os efeitos da aventura.', 'success')"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Ativar som da aventura</button>
         </div>
       </div>
     </section>
@@ -468,12 +475,6 @@
 
         </div>
       </section>
-      <section id="observer-panel" class="deck-panel observer-panel">
-        <div class="deck-panel-heading"><div class="flex items-center gap-2"><i class="fa-solid fa-eye text-sky-300"></i><h2>Observadores</h2></div><span id="observer-count" class="crew-count">0</span></div>
-        <p class="deck-muted">Acompanhando a aventura sem ocupar vaga de player.</p>
-        <div id="observers-list" class="observer-list"><span class="deck-muted">Nenhum observador conectado.</span></div>
-      </section>
-
       <!-- PLAYERS / CREW WANTED POSTER GRID -->
       <section id="deck-crew" class="deck-panel">
         <div class="deck-panel-heading">
@@ -488,6 +489,11 @@
           <!-- Dynamic Wanted Cards Injected Here -->
         </div>
       </section>
+      <section id="observer-panel" class="deck-panel observer-panel">
+        <div class="deck-panel-heading"><div class="flex items-center gap-2"><i class="fa-solid fa-eye deck-gold" aria-hidden="true"></i><h2>Observadores</h2></div><span id="observer-count" class="crew-count" aria-label="Número de observadores">0</span></div>
+        <p class="deck-muted">Acompanhando a aventura sem ocupar vaga de player.</p>
+        <div id="observers-list" class="observer-list"><span class="deck-muted">Nenhum observador conectado.</span></div>
+      </section>
 
     </section>
 
@@ -501,7 +507,7 @@
             <span class="deck-label">Painel do mestre</span>
             <h2>Ponte de comando</h2>
           </div>
-          <i class="fa-solid fa-compass deck-gold gm-compass" aria-hidden="true"></i>
+          <span class="deck-emblem gm-emblem"><i class="fa-solid fa-chess-rook" aria-hidden="true"></i></span>
         </div>
         <div class="gm-tabs" aria-label="Ferramentas do mestre">
           <button type="button" id="gmtab-btn-scene" onclick="switchGmTab('scene')" aria-pressed="true"><i class="fa-solid fa-compass" aria-hidden="true"></i> Cena</button>
@@ -1211,13 +1217,13 @@
 
       isGM = true;
       if (demo) {
-        gameState.scene = { ...gameState.scene, name: 'Mar revolto', weather: 'Tempestade', goal: 'Atravesse a tormenta com a tripulação.' };
+        gameState.scene = { ...gameState.scene, name: 'Fortaleza sob a tormenta', weather: 'Tempestade', goal: 'Leve a tripulação em segurança até o porto.' };
         gameState.players = {
           demo_iris: { id: 'demo_iris', name: 'Íris do Farol', hp: 72, maxHp: 85, bounty: 2400000, status: [], avatar: '' },
           demo_bento: { id: 'demo_bento', name: 'Bento Maré Alta', hp: 49, maxHp: 70, bounty: 1800000, status: ['Haki'], avatar: '' }
         };
         npcs = [{ id: 1, name: 'Vigia do recife', hp: 40, maxHp: 40 }];
-        receiveSessionEntry(createSessionEntry('scene', 'Mar revolto', 'Mesa de demonstração'));
+        receiveSessionEntry(createSessionEntry('scene', gameState.scene.name, 'Mesa de demonstração'));
         activateLocalFallback();
         return;
       }
