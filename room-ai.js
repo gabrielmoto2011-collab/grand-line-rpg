@@ -37,8 +37,9 @@ const RoomAI = (() => {
           },
           { role: 'user', content: question }
         ];
-        const [result] = await generator(conversation, { max_new_tokens: 128, do_sample: false, return_full_text: false, repetition_penalty: 1.12 });
-        const answer = typeof result?.generated_text === 'string' ? result.generated_text.trim() : '';
+        const [result] = await generator(conversation, { max_new_tokens: 110, do_sample: false, repetition_penalty: 1.12 });
+        const reply = result?.generated_text?.at(-1);
+        const answer = reply?.role === 'assistant' ? reply.content.trim() : '';
         if (!answer) throw new Error('Empty local generation');
         self.postMessage({ answer });
       } catch {
