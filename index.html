@@ -320,7 +320,10 @@
         <a id="gm-shortcut" class="hidden" href="#gm-panel"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Mestre</a>
       </nav>
       <div class="table-tools">
-        <button type="button" class="deck-icon-btn" onclick="openNotebookModal()" aria-label="Diário de bordo" title="Diário de bordo"><i class="fa-solid fa-book-bookmark" aria-hidden="true"></i><span>Diário</span></button>
+        <button type="button" class="deck-icon-btn chat-toggle" id="chat-toggle" aria-controls="room-chat" aria-expanded="false" aria-label="Abrir chat da sala" title="Chat da sala">
+          <i class="fa-solid fa-comments" aria-hidden="true"></i><span class="chat-toggle-label">Chat</span><span id="chat-unread" aria-hidden="true" hidden></span>
+        </button>
+        <button type="button" class="deck-icon-btn notebook-toggle" onclick="openNotebookModal()" aria-label="Diário de bordo" title="Diário de bordo"><i class="fa-solid fa-book-bookmark" aria-hidden="true"></i><span>Diário</span></button>
         <button type="button" class="deck-icon-btn" onclick="toggleMute()" id="sound-toggle-btn" aria-label="Silenciar sons" aria-pressed="false" title="Som"><i class="fa-solid fa-volume-high" aria-hidden="true"></i></button>
       </div>
     </div>
@@ -731,6 +734,33 @@
 
     </aside>
   </main>
+  <section id="room-chat" class="room-chat" aria-labelledby="chat-heading" hidden>
+    <div class="chat-header">
+      <span class="chat-emblem" aria-hidden="true"><i class="fa-solid fa-comments"></i></span>
+      <div>
+        <h2 id="chat-heading" tabindex="-1">Chat da sala</h2>
+        <p>Visível para todos na sessão</p>
+      </div>
+      <button type="button" class="deck-icon-btn" id="chat-close" aria-label="Fechar chat" title="Fechar chat"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <div id="chat-feed" class="chat-feed">
+      <p id="chat-empty" class="chat-empty">Mande a primeira mensagem à tripulação.</p>
+      <ol id="chat-messages" role="log" aria-label="Mensagens da sala" aria-relevant="additions"></ol>
+      <div id="chat-private" class="chat-private" aria-live="polite" hidden>
+        <p class="chat-private-label">Ajudante da aventura · Só você</p>
+        <p id="chat-private-question" class="chat-private-question"></p>
+        <p id="chat-private-reply"></p>
+      </div>
+    </div>
+    <form id="chat-form" class="chat-composer">
+      <label for="chat-input">Mensagem</label>
+      <div class="chat-input-row">
+        <textarea id="chat-input" rows="2" maxlength="400" placeholder="Escreva para a sala…" required></textarea>
+        <button type="submit" id="chat-send" aria-label="Enviar mensagem" title="Enviar mensagem (Enter)"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Enviar</span></button>
+      </div>
+      <p id="chat-status" role="status" hidden></p>
+    </form>
+  </section>
   </div>
 
   <!-- MODAL: PERSONAL PLAYER NOTEBOOK ("Diário de Bordo Pessoal") -->
@@ -803,6 +833,8 @@
   </dialog>
 
   <script src="cinema.js"></script>
+  <script src="room-ai.js"></script>
+  <script src="chat.js"></script>
   <!-- JAVASCRIPT ENGINE -->
   <script>
     // HYBRID NETWORK ENGINE (PeerJS WebRTC + BroadcastChannel Sandbox Fallback)
@@ -849,8 +881,11 @@
       lastRoll: { value: null, rollerName: 'Ninguém' },
       log: [],
       players: {},
-      observers: {}
+      observers: {},
+      chat: []
     };
+    let nextChatId = 0;
+    const chatLimits = new Map();
 
     let npcs = [];
     let nextLogId = 0;
@@ -1134,6 +1169,7 @@
       const table = document.getElementById('table-shell');
       table.hidden = false;
       table.inert = false;
+      if (isGM) RoomChat.ready(true);
       AudioFX.unlock();
       setTimeout(() => AudioFX.startAmbience(), 180);
     }
@@ -1342,7 +1378,7 @@
         candidate.on('open', (id) => {
           if (peer !== candidate) return;
           myPlayerInfo.id = id;
-          gmConnection = peer.connect(roomId);
+          gmConnection = peer.connect(roomId, { reliable: true });
 
           gmConnection.on('open', () => {
             gmConnection.send({
@@ -1422,6 +1458,50 @@
       if (isLocalFallback) sendBroadcastMsg(payload);
     }
 
+    function sendRoomChat(body, requestId) {
+      if (isGM) {
+        postRoomChat('GM', body, requestId);
+        return true;
+      }
+      const payload = { type: 'CHAT_SEND', body, requestId };
+      if (isLocalFallback && broadcastChannel) {
+        sendBroadcastMsg(payload);
+        return true;
+      }
+      if (!gmConnection?.open) return false;
+      gmConnection.send(payload);
+      return true;
+    }
+
+    function postRoomChat(senderId, body, requestId) {
+      if (!isGM || typeof body !== 'string' || !Number.isSafeInteger(requestId)) return;
+      const host = senderId === 'GM';
+      const player = gameState.players[senderId];
+      const observer = gameState.observers[senderId];
+      const author = host ? 'Mestre RPG' : (player || observer)?.name;
+      const messageText = body.trim();
+      if (!author || !messageText || messageText.length > 400) return;
+
+      const time = Date.now();
+      const recent = (chatLimits.get(senderId) || []).filter(sentAt => time - sentAt < 8000);
+      if (recent.length >= 8) {
+        const response = { type: 'CHAT_REJECT', requestId, reason: 'Espere alguns segundos antes de enviar outra mensagem.' };
+        if (host) RoomChat.reject(requestId, response.reason);
+        else if (isLocalFallback) sendBroadcastMsg({ ...response, target: senderId });
+        else connections[senderId]?.send(response);
+        return;
+      }
+
+      chatLimits.set(senderId, [...recent, time]);
+      const message = {
+        id: ++nextChatId, requestId, senderId, author, time, body: messageText,
+        role: host ? 'mestre' : player ? 'player' : 'observador'
+      };
+      const payload = { type: 'CHAT_MESSAGE', message };
+      handlePlayerIncomingData(payload);
+      sendToCrew(payload);
+    }
+
     // DATA HANDLERS
     function handleGmIncomingData(peerId, data) {
       if (!data || typeof peerId !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(peerId) ||
@@ -1450,6 +1530,9 @@
         renderObservers();
         updateGmTurnSelectOptions();
       }
+      else if (data.type === 'CHAT_SEND') {
+        postRoomChat(peerId, data.body, data.requestId);
+      }
       else if (data.type === 'REQUEST_ROLL') {
         const allowed = (gameState.dicePermission === 'ALL') || (gameState.dicePermission === peerId);
         if (allowed && gameState.players[peerId] && !gameState.scene.paused) {
@@ -1475,6 +1558,18 @@
         renderPlayers();
         renderObservers();
         renderSessionLog();
+        RoomChat.ready(Array.isArray(gameState.chat));
+        RoomChat.sync(gameState.chat || [], myPlayerInfo.id);
+      }
+      else if (data.type === 'CHAT_MESSAGE') {
+        const message = data.message;
+        if (!message || !Number.isSafeInteger(message.id)) return;
+        const history = gameState.chat || [];
+        if (!history.some(entry => entry.id === message.id)) gameState.chat = [...history, message].slice(-60);
+        RoomChat.sync(gameState.chat || [], isGM ? 'GM' : myPlayerInfo.id, message);
+      }
+      else if (data.type === 'CHAT_REJECT') {
+        RoomChat.reject(data.requestId, data.reason);
       }
       else if (data.type === 'SCENE_UPDATE') {
         gameState.scene = data.scene;
@@ -1673,6 +1768,7 @@
       const member = gameState.players[peerId];
       if (!member) return;
       delete gameState.players[peerId];
+      chatLimits.delete(peerId);
       if (gameState.dicePermission === peerId) gameState.dicePermission = 'ALL';
       receiveSessionEntry(createSessionEntry('crew', member.name + ' saiu da mesa'));
       broadcastState();
@@ -1685,6 +1781,7 @@
     function removeObserver(peerId) {
       if (!gameState.observers?.[peerId]) return;
       delete gameState.observers[peerId];
+      chatLimits.delete(peerId);
       broadcastState();
       renderObservers();
     }
@@ -1693,6 +1790,7 @@
       updatePeerStatus('Desconectado', 'bg-red-500');
       document.getElementById('cinema-status').textContent = 'CONEXÃO ENCERRADA';
       document.getElementById('roll-central-btn').disabled = true;
+      RoomChat.ready(false, 'Conexão com o mestre encerrada.');
       showToast(message, 'warning');
     }
 
